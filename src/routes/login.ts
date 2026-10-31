@@ -259,12 +259,15 @@ import * as client from "openid-client"
 let config: client.Configuration
 
 async function initExternalOidc() {
-  config = await client.discovery(
-    new URL(process.env.EXTERNAL_OIDC_ISSUER!),
-    process.env.EXTERNAL_OIDC_CLIENT_ID!,
-    process.env.EXTERNAL_OIDC_CLIENT_SECRET!
-  )
+  if(process.env.EXTERNAL_OIDC_ISSUER){
+    config = await client.discovery(
+      new URL(process.env.EXTERNAL_OIDC_ISSUER!),
+      process.env.EXTERNAL_OIDC_CLIENT_ID!,
+      process.env.EXTERNAL_OIDC_CLIENT_SECRET!
+    )
+  }
 }
+
 initExternalOidc().catch((err) => console.error("error init OIDC:", err))
 
 router.get("/oidc/redirect", async (req: any, res, next) => {
@@ -281,6 +284,9 @@ router.get("/oidc/redirect", async (req: any, res, next) => {
       code_verifier,
       expiresAt: Date.now() + 10 * 60 * 1000,
     })
+    if (!config) {
+      return res.status(500).send("OIDC configuration not initialized.")
+    }
     const redirectTo = client.buildAuthorizationUrl(config, {
       redirect_uri: `${process.env.BASE_URL}/login/oidc/callback`,
       scope: "openid profile email",
