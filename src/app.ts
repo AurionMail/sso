@@ -54,6 +54,7 @@ app.use("/consent", consent)
 app.use("/logout", logout)
 app.use("/device", device)
 app.use('/exited', exited )
+app.use('/changedPassword', exited)// changedPassword need same data exited need
 app.use('/init', init)
 app.use('/api/changePassword', changePassword)
 

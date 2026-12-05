@@ -7,6 +7,7 @@ import LogoutAll from './pages/LogoutAll.svelte'
 import Exited from './pages/Exited.svelte'
 import CloseWindow from './pages/CloseWindow.svelte'
 import SSO from './pages/SSO.svelte'
+import ChangedPassword from './pages/changedPassword.svelte'
 
 async function init() {
   const appTarget = document.getElementById('app')
@@ -39,6 +40,32 @@ async function init() {
     } catch (err) {
       console.error('Erreur lors du montage de /exited :', err)
       mount(Exited, {
+        target: appTarget,
+        props: { webmailDomain: '/' }
+      })
+    }
+    return
+  }
+
+  if (pathname === '/changedPassword') {
+    try {
+      const res = await fetch('/exited', {// we fetch the exited endpoint because we need the same data exited page need.
+        headers: { 'Accept': 'application/json' }
+      })
+
+      if (!res.ok) throw new Error(`Server error (${res.status})`)
+
+      const data = await res.json()
+
+      mount(ChangedPassword, {
+        target: appTarget,
+        props: {
+          webmailDomain: data.webmailDomain || '/'
+        }
+      })
+    } catch (err) {
+      console.error('Erreur lors du montage de /exited :', err)
+      mount(ChangedPassword, {
         target: appTarget,
         props: { webmailDomain: '/' }
       })

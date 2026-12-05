@@ -28,6 +28,12 @@
     "reconnect": "Log in again",
     "fromExt" : "Logout from central SSO"
   },
+  "changedPassword" : {
+    "changedPasswordTitle" : "Password changed successfully",
+    "changedPasswordSubTitle" : "Your password has been changed successfully !",
+    "changedPasswordNotice" : "Please note this operation doesn't logout all active sessions. If you want make sure all other sessions are disconnected, please use the \"Global logout\" feature.",
+    "changePasswordComeBack" : "Return to webmail"
+  },
   "closeWindow": {
     "title": "Operation cancelled",
     "subtitle": "You can now safely close this tab.",

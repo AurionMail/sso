@@ -22,6 +22,12 @@
     "securityNotice": "Pour des raisons de sécurité, veuillez fermer toutes les fenêtres de votre navigateur si vous étiez sur un ordinateur partagé.",
     "reconnect": "Se reconnecter"
   },
+  "changedPassword" : {
+    "changedPasswordTitle" : "Mot de passe changé",
+    "changedPasswordSubTitle" : "Votre mot de passe principal a bien été changé !",
+    "changedPasswordNotice" : "Cette opération ne déconnecte pas les potentielles autres sessions actives. Pour etre sur de les déconnecter, veuillez utiliser la fonction \"deconnexion globale\"",
+    "changePasswordComeBack" : "retourner sur le webmail"
+  },
   "closeWindow": {
     "title": "Opération annulée",
     "subtitle": "Vous pouvez maintenant fermer cet onglet en toute sécurité.",
