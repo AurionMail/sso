@@ -1,10 +1,83 @@
 <script lang="ts">
 import { t } from '../lib/i18n.js'
+import { onMount } from 'svelte'
   interface Props {
     webmailDomain?: string
+    cryptpadDomain?: string
   }
 
-  let { webmailDomain = '/' }: Props = $props()
+  let { webmailDomain = '/', cryptpadDomain = '/' }: Props = $props()
+
+  const TARGET_BRIDGES = $derived([
+    { name: 'CryptPad', origin: cryptpadDomain, path: '/bridge-minimal.html' }// when changing password, we logout only for cryptpad to avoid uploading a tree with a bad key.
+  ].filter(b => Boolean(b.origin)))
+
+
+  function startLogoutProcess() {
+    try {
+      let completedCount = 0
+      const totalBridges = TARGET_BRIDGES.length
+      const createdIframes: HTMLIFrameElement[] = []
+
+
+      const fallbackTimeout = setTimeout(() => {
+        console.warn('Timeout : force logout.')
+        finishAndSubmit()
+      }, 3500)
+
+      function finishAndSubmit() {
+        clearTimeout(fallbackTimeout)
+        window.removeEventListener('message', handleIframeResponse)
+
+        createdIframes.forEach(iframe => {
+          if (document.body.contains(iframe)) {
+            document.body.removeChild(iframe)
+          }
+        })
+
+      }
+
+      const handleIframeResponse = (event: MessageEvent) => {
+        const isKnownOrigin = TARGET_BRIDGES.some(b => b.origin === event.origin)
+        if (!isKnownOrigin) return
+
+        if (event.data && event.data.type === 'LOGOUT_SUCCESS') {
+          completedCount++
+          if (completedCount >= totalBridges) {
+            finishAndSubmit()
+          }
+        }
+      }
+
+      window.addEventListener('message', handleIframeResponse)
+
+      TARGET_BRIDGES.forEach(bridge => {
+        const iframe = document.createElement('iframe')
+        iframe.src = bridge.origin + bridge.path
+        iframe.style.display = 'none'
+        createdIframes.push(iframe)
+
+        iframe.onload = () => {
+          iframe.contentWindow?.postMessage({ type: 'LOGOUT' }, bridge.origin)
+        }
+
+        iframe.onerror = () => {
+          console.error(`Can't load iframe : ${bridge.name}`)
+          completedCount++
+          if (completedCount >= totalBridges) {
+            finishAndSubmit()
+          }
+        }
+
+        document.body.appendChild(iframe)
+      })
+    } catch (err) {
+      console.error('error when propagating logout :', err)
+    }
+  }
+
+  onMount(() => { startLogoutProcess() })
+
 </script>
 
 <div class="rounded-2xl border border-border/60 bg-background/80 backdrop-blur-sm shadow-xl shadow-black/5 dark:shadow-black/20 overflow-hidden w-full max-w-md">

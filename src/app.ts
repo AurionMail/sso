@@ -16,6 +16,7 @@ import login from "./routes/login.js"
 import logout from "./routes/logout.js"
 import device from "./routes/device.js"
 import exited from "./routes/exited.js"
+import changedPassword from "./routes/changedPassword.js"
 import init from "./routes/init.js"
 import changePassword from "./routes/api/changePassword.js"
 import consent from "./routes/consent.js"
@@ -54,7 +55,7 @@ app.use("/consent", consent)
 app.use("/logout", logout)
 app.use("/device", device)
 app.use('/exited', exited )
-app.use('/changedPassword', exited)// changedPassword need same data exited need
+app.use('/changedPassword', changedPassword)
 app.use('/init', init)
 app.use('/api/changePassword', changePassword)
 

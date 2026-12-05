@@ -49,7 +49,7 @@ async function init() {
 
   if (pathname === '/changedPassword') {
     try {
-      const res = await fetch('/exited', {// we fetch the exited endpoint because we need the same data exited page need.
+      const res = await fetch('/changedPassword', {// we fetch the exited endpoint because we need the same data exited page need.
         headers: { 'Accept': 'application/json' }
       })
 
@@ -60,14 +60,15 @@ async function init() {
       mount(ChangedPassword, {
         target: appTarget,
         props: {
-          webmailDomain: data.webmailDomain || '/'
+          webmailDomain: data.webmailDomain || '/',
+          cryptpadDomain: data.cryptpadDomain || '/'
         }
       })
     } catch (err) {
       console.error('Erreur lors du montage de /exited :', err)
       mount(ChangedPassword, {
         target: appTarget,
-        props: { webmailDomain: '/' }
+        props: { webmailDomain: '/', cryptpadDomain:'/' }
       })
     }
     return
