@@ -236,7 +236,7 @@ router.post("/", csrfProtection, async (req, res, next) => {
       loginChallenge: challenge,
       acceptOAuth2LoginRequest: {
         subject: username,
-        remember: Boolean(req.body.remember),
+        remember: true,
         remember_for: 28800,
         acr: loginRequest.oidc_context?.acr_values && loginRequest.oidc_context.acr_values.length > 0 ? loginRequest.oidc_context.acr_values[ loginRequest.oidc_context.acr_values.length - 1 ] : "0",
       },

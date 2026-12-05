@@ -24,7 +24,6 @@
 
   let username = $state('')
   let password = $state('')
-  let remember = $state(false)
   let isLoading = $state(false)
   let errorMessage = $state('')
 
@@ -172,7 +171,6 @@
       <input type="hidden" name="opaqueSessionId" value={opaqueSessionIdInput} />
       <input type="hidden" name="opaqueKe3" value={opaqueKe3Input} />
       <input type="hidden" name="username" value={username} />
-      <input type="hidden" name="remember" value={remember ? "true" : ""} />
       <input type="hidden" name="btn_submit" value={btnSubmitInput} />
 
       <fieldset class="space-y-4">
@@ -206,20 +204,6 @@
             />
           </div>
         </div>
-
-        <label class="flex items-center gap-2.5 cursor-pointer group select-none pt-1">
-          <span class="relative flex items-center justify-center">
-            <input
-              type="checkbox"
-              id="remember_checkbox"
-              bind:checked={remember}
-              disabled={isLoading}
-              class="peer sr-only"
-            />
-            <span class="flex items-center justify-center w-4.5 h-4.5 rounded-[5px] border border-border/80 bg-muted/40 peer-checked:bg-primary peer-checked:border-primary peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-background transition-all duration-200"></span>
-          </span>
-          <span class="text-sm text-muted-foreground group-hover:text-foreground transition-colors">{$t('login.rememberMe')}</span>
-        </label>
       </fieldset>
 
       <div class="space-y-3 pt-1">
