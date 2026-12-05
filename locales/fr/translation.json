@@ -7,7 +7,8 @@
     "rememberMe": "Se souvenir de moi",
     "submit": "Se connecter",
     "denyAccess": "Refuser l'accès",
-    "progress": "Traitement de vos identifiants"
+    "progress": "Traitement de vos identifiants",
+    "invalidCredentials" : "Impossible de se connecter. Votre identifiant/mot de passe est incorrect ou votre compte est bloqué."
   },
   "logout": {
     "title": "Déconnexion SSO",

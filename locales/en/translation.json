@@ -7,7 +7,8 @@
     "rememberMe": "Remember me",
     "submit": "Log in",
     "denyAccess": "Deny access",
-    "progress" :"Derivating your password..."
+    "progress" :"Derivating your password...",
+    "invalidCredentials" : "Unable to connect. Maybe, either your username or password is invalid, or your account is blocked."
   },
   "logout": {
     "title": "SSO Logout",

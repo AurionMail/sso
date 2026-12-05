@@ -25,7 +25,7 @@ async function init() {
         headers: { 'Accept': 'application/json' }
       })
 
-      if (!res.ok) throw new Error(`Erreur serveur (${res.status})`)
+      if (!res.ok) throw new Error(`Server error (${res.status})`)
 
       const data = await res.json()
 
@@ -160,7 +160,7 @@ async function init() {
     })
 
     if (!res.ok) {
-      throw new Error(`Erreur serveur (${res.status})`)
+      throw new Error(`Server error (${res.status})`)
     }
 
     const data = await res.json()
@@ -181,8 +181,8 @@ async function init() {
       }
     })
   } catch (err: any) {
-    console.error('Erreur lors du démarrage de l’application Svelte :', err)
-    appTarget.innerHTML = `<div class="p-4 rounded-xl bg-destructive/10 text-destructive border border-destructive/20 text-sm">Impossible de charger la session d'authentification.</div>`
+    console.error('Can\'t load svelte app  :', err)
+    appTarget.innerHTML = `<div class="p-4 rounded-xl bg-destructive/10 text-destructive border border-destructive/20 text-sm">Can't load auth session. Please see console for details.</div>`
   }
 }
 
