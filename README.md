@@ -1,8 +1,5 @@
 # Aurion SSO (Next.js)
 
-Portage de l'app Express + Svelte (login / consent / logout Ory Hydra, OPAQUE, LDAP) vers Next.js (App Router).
-Mêmes URLs publiques que l'ancienne app, donc la config Hydra ne change pas.
-
 ## Start
 
 ```bash

@@ -27,19 +27,28 @@ jobs:
       - name: Build
         run: npm run build
 
-      - name: Prune dev dependencies
-        run: npm prune --omit=dev
-
-      - name: Delete rsc directory
-        run: rm -rf src
-
-      - name: Compress files into a zip archive
+      - name: Prepare standalone package
         run: |
-          zip -r aurion-sso.zip lib dist .example.env locales node_modules package.json package-lock.json
+          rm -rf standalone-pkg aurion-sso.zip
+          mkdir -p standalone-pkg/.next
+          cp -r .next/standalone/. standalone-pkg/
+          cp -r .next/static standalone-pkg/.next/static
+          if [ -d "public" ]; then
+            cp -r public standalone-pkg/public
+          fi
+          if [ -f ".example.env" ]; then
+            cp .example.env standalone-pkg/.example.env
+          fi
+
+      - name: Compress standalone files into a zip archive
+        run: |
+          cd standalone-pkg
+          zip -r ../aurion-sso.zip .
 
       - name: Upload Release Asset
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
+          fail_on_unmatched_files: true
           files: aurion-sso.zip
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
