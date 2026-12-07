@@ -34,6 +34,7 @@ jobs:
           mkdir -p standalone-pkg/.next
           cp -r .next/standalone/. standalone-pkg/
           cp -r .next/static standalone-pkg/.next/static
+          cp -r scripts standalone-pkg/scripts
           if [ -d "public" ]; then
             cp -r public standalone-pkg/public
           fi
