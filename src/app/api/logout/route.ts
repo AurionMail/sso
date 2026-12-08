@@ -17,7 +17,8 @@ export async function POST(req: Request) {
 
     const fullLogoutUri = process.env.EXTERNAL_OIDC_FULL_LOGOUT_URI
     const logoutUri = process.env.EXTERNAL_OIDC_LOGOUT_URI
-    if (body?.fromExternalSSO && fullLogoutUri) {
+    const fromExternalSSO = body?.fromExternalSSO === true || body?.fromExternalSSO === "true"
+    if (fromExternalSSO && fullLogoutUri) {
       const u = new URL(fullLogoutUri)
       u.searchParams.set("from_aurion", "true")
       finalRedirectUrl = u.toString()
