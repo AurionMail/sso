@@ -1,0 +1,83 @@
+{
+  "login": {
+    "title": "Connexion SSO",
+    "subtitle": "Authentification sécurisée Aurion",
+    "username": "Nom d'utilisateur",
+    "password": "Mot de passe",
+    "rememberMe": "Se souvenir de moi",
+    "submit": "Se connecter",
+    "denyAccess": "Refuser l'accès",
+    "progress": "Dérivation de votre mot de passe...",
+    "invalidCredentials": "Connexion impossible. Votre nom d'utilisateur ou votre mot de passe est peut-être invalide, ou votre compte est bloqué.",
+    "ssoError": "L'authentification auprès du fournisseur externe a échoué. Veuillez réessayer."
+  },
+  "logout": {
+    "title": "Déconnexion SSO",
+    "subtitle": "Voulez-vous vraiment vous déconnecter ?",
+    "confirm": "Oui, me déconnecter",
+    "progress": "Déconnexion...",
+    "cancel": "Annuler / Rester connecté"
+  },
+  "logoutG": {
+    "title": "Déconnexion globale SSO",
+    "subtitle": "Déconnexion de toutes les sessions"
+  },
+  "loggedOut": {
+    "title": "Déconnexion réussie",
+    "subtitle": "Vous avez été déconnecté d'Aurion SSO en toute sécurité.",
+    "securityNotice": "Pour des raisons de sécurité, fermez toutes les fenêtres du navigateur si vous utilisiez un ordinateur partagé.",
+    "reconnect": "Se reconnecter",
+    "fromExt": "Déconnexion du SSO central"
+  },
+  "changedPassword": {
+    "changedPasswordTitle": "Mot de passe modifié",
+    "changedPasswordSubTitle": "Votre mot de passe a bien été modifié !",
+    "changedPasswordNotice": "Cette opération ne déconnecte pas les sessions actives. Pour être sûr que toutes les autres sessions sont fermées, utilisez la « Déconnexion globale ».",
+    "changePasswordComeBack": "Retour au webmail"
+  },
+  "closeWindow": {
+    "title": "Opération annulée",
+    "subtitle": "Vous pouvez maintenant fermer cet onglet.",
+    "button": "Fermer la fenêtre"
+  },
+  "init": {
+    "title": "Initialisation du compte",
+    "subtitle": "Définissez votre nouveau mot de passe",
+    "username": "Nom d'utilisateur",
+    "tempPassword": "Mot de passe temporaire",
+    "newPassword": "Nouveau mot de passe",
+    "confirmPassword": "Confirmer le nouveau mot de passe",
+    "submit": "Initialiser le compte",
+    "progress": "Calcul de la clé de sécurité...",
+    "errors": {
+      "mismatch": "Les deux nouveaux mots de passe ne correspondent pas.",
+      "samePassword": "Le nouveau mot de passe doit être différent du mot de passe temporaire.",
+      "crypto": "Erreur de dérivation cryptographique.",
+      "invalidCredentials": "Nom d'utilisateur ou mot de passe temporaire invalide.",
+      "required": "Tous les champs sont obligatoires.",
+      "generic": "Une erreur est survenue. Veuillez réessayer."
+    }
+  },
+  "consent": {
+    "title": "Demande d'autorisation",
+    "subtitle": "{client} demande l'accès à votre compte.",
+    "user": "Connecté en tant que {user}",
+    "scopes": "Autorisations demandées",
+    "remember": "Mémoriser ma décision",
+    "allow": "Autoriser l'accès",
+    "deny": "Refuser l'accès",
+    "progress": "Veuillez patienter..."
+  },
+  "device": {
+    "title": "Connecter un appareil",
+    "subtitle": "Saisissez le code affiché sur votre appareil.",
+    "code": "Code",
+    "submit": "Continuer",
+    "successTitle": "Appareil connecté",
+    "successSubtitle": "Vous pouvez fermer cette fenêtre et retourner sur votre appareil."
+  },
+  "errors": {
+    "generic": "Une erreur est survenue. Veuillez réessayer.",
+    "notFound": "Page introuvable."
+  }
+}

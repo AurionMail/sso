@@ -1,0 +1,32 @@
+import { corsJson, corsPreflight } from "@/lib/server/cors"
+import { readJson, str } from "@/lib/server/http"
+import { finishOpaqueLogin } from "@/lib/server/opaque-server"
+import { setOpaque } from "@/lib/server/core-api"
+
+export const runtime = "nodejs"
+
+export const OPTIONS = corsPreflight
+
+/** Vérifie KE3 (ancien mot de passe) puis remplace l'enregistrement OPAQUE */
+export async function POST(req: Request) {
+  const body = await readJson(req)
+  const username = str(body?.username).trim()
+  const opaqueSessionId = str(body?.opaqueSessionId)
+  const opaqueKe3 = str(body?.opaqueKe3)
+  const newRecord = str(body?.newRecord)
+
+  if (!username || !opaqueSessionId || !opaqueKe3) {
+    return corsJson({ error: "Invalid authentication payload." }, 400)
+  }
+
+  const result = finishOpaqueLogin(opaqueSessionId, username, opaqueKe3)
+  if (result === "invalid_session") return corsJson({ error: "Invalid authentication payload." }, 400)
+  if (result !== "ok") return corsJson({ error: "Invalid password." }, 400)
+
+  if (!newRecord) return corsJson({ error: "newRecord manquant" }, 400)
+
+  const saved = await setOpaque(username, newRecord)
+  if (!saved.success) return corsJson({ error: "Could not save the new password." }, 500)
+
+  return corsJson({ success: true })
+}

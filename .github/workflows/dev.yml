@@ -28,15 +28,24 @@ jobs:
       - name: Build
         run: npm run build
 
-      - name: Prune dev dependencies
-        run: npm prune --omit=dev
-
-      - name: Delete src directory
-        run: rm -rf src
-
-      - name: Compress files into a zip archive
+      - name: Prepare standalone package
         run: |
-          zip -r aurion-sso.zip lib dist .example.env locales node_modules package.json package-lock.json
+          rm -rf standalone-pkg aurion-sso.zip
+          mkdir -p standalone-pkg/.next
+          cp -r .next/standalone/. standalone-pkg/
+          cp -r .next/static standalone-pkg/.next/static
+          cp -r scripts standalone-pkg/scripts
+          if [ -d "public" ]; then
+            cp -r public standalone-pkg/public
+          fi
+          if [ -f ".example.env" ]; then
+            cp .example.env standalone-pkg/.example.env
+          fi
+
+      - name: Compress standalone files into a zip archive
+        run: |
+          cd standalone-pkg
+          zip -r ../aurion-sso.zip .
 
       - name: Upload Dev Release Asset
         uses: softprops/action-gh-release@v3
@@ -49,3 +58,14 @@ jobs:
           files: aurion-sso.zip
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Trigger downstream (docs repo) orchestra build workflow
+        env:
+          DISPATCH_TOKEN: ${{ secrets.AURION_DISPATCH }}
+        run: |
+          curl -sf -X POST \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer ${DISPATCH_TOKEN}" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            https://api.github.com/repos/AurionMail/docs/dispatches \
+            -d '{"event_type":"aurion-dev-release-updated","client_payload":{"sha":"${{ github.sha }}"}}'

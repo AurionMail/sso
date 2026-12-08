@@ -1,0 +1,83 @@
+{
+  "login": {
+    "title": "SSO Login",
+    "subtitle": "Aurion secure authentication",
+    "username": "Username",
+    "password": "Password",
+    "rememberMe": "Remember me",
+    "submit": "Log in",
+    "denyAccess": "Deny access",
+    "progress": "Derivating your password...",
+    "invalidCredentials": "Unable to connect. Maybe, either your username or password is invalid, or your account is blocked.",
+    "ssoError": "Authentication with the external provider failed. Please try again."
+  },
+  "logout": {
+    "title": "SSO Logout",
+    "subtitle": "Are you sure you want to log out?",
+    "confirm": "Yes, log out",
+    "progress": "Logout...",
+    "cancel": "Cancel / Stay logged in"
+  },
+  "logoutG": {
+    "title": "SSO Global Logout",
+    "subtitle": "Logging out from all sessions"
+  },
+  "loggedOut": {
+    "title": "Logged out successfully",
+    "subtitle": "You have been safely logged out from Aurion SSO.",
+    "securityNotice": "For security reasons, please close all browser windows if you were on a shared computer.",
+    "reconnect": "Log in again",
+    "fromExt": "Logout from central SSO"
+  },
+  "changedPassword": {
+    "changedPasswordTitle": "Password changed successfully",
+    "changedPasswordSubTitle": "Your password has been changed successfully !",
+    "changedPasswordNotice": "Please note this operation doesn't logout all active sessions. If you want make sure all other sessions are disconnected, please use the \"Global logout\" feature.",
+    "changePasswordComeBack": "Return to webmail"
+  },
+  "closeWindow": {
+    "title": "Operation cancelled",
+    "subtitle": "You can now safely close this tab.",
+    "button": "Close window"
+  },
+  "init": {
+    "title": "Account Initialization",
+    "subtitle": "Set your new password",
+    "username": "Username",
+    "tempPassword": "Temporary password",
+    "newPassword": "New password",
+    "confirmPassword": "Confirm new password",
+    "submit": "Initialize Account",
+    "progress": "Computing security key...",
+    "errors": {
+      "mismatch": "The two new passwords do not match.",
+      "samePassword": "The new password must be different from the temporary password.",
+      "crypto": "Cryptographic derivation error.",
+      "invalidCredentials": "Invalid username or temporary password.",
+      "required": "All fields are required.",
+      "generic": "Something went wrong. Please try again."
+    }
+  },
+  "consent": {
+    "title": "Authorization request",
+    "subtitle": "{client} is requesting access to your account.",
+    "user": "Signed in as {user}",
+    "scopes": "Requested permissions",
+    "remember": "Remember my decision",
+    "allow": "Allow access",
+    "deny": "Deny access",
+    "progress": "Please wait..."
+  },
+  "device": {
+    "title": "Connect a device",
+    "subtitle": "Enter the code displayed on your device.",
+    "code": "Code",
+    "submit": "Continue",
+    "successTitle": "Device connected",
+    "successSubtitle": "You can now close this window and go back to your device."
+  },
+  "errors": {
+    "generic": "Something went wrong. Please try again.",
+    "notFound": "Page not found."
+  }
+}
