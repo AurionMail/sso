@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import * as client from "openid-client"
-import { getOidcConfig } from "../oidc-config"
+import { getOidcConfig, oidcCallbackUrl } from "../oidc-config"
 import { stores } from "@/lib/server/ttl-store"
 import { publicUrl } from "@/lib/server/http"
 
@@ -21,7 +21,7 @@ export async function GET(req: NextRequest) {
     const state = stores.oidc.put({ challenge, code_verifier })
 
     const target = client.buildAuthorizationUrl(config, {
-      redirect_uri: publicUrl("/login/oidc/callback").href,
+      redirect_uri: oidcCallbackUrl().href,
       scope: "openid profile email",
       state,
       code_challenge,

@@ -15,5 +15,8 @@ export async function readJson(req: Request): Promise<Record<string, unknown> | 
 
 export const str = (v: unknown): string => (typeof v === "string" ? v : "")
 
-/** URL absolue publique (derrière un proxy, req.url contient l'hôte interne). */
-export const publicUrl = (path: string) => new URL(path, process.env.BASE_URL)
+export function publicUrl(path: string): URL {
+  const base = process.env.BASE_URL
+  if (!base) throw new Error("BASE_URL is not set")
+  return new URL(base.replace(/\/+$/, "") + path)
+}

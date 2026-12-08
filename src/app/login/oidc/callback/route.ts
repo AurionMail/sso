@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import * as client from "openid-client"
-import { getOidcConfig } from "../oidc-config"
+import { getOidcConfig, oidcCallbackUrl } from "../oidc-config"
 import { hydraAdmin } from "@/lib/server/hydra"
 import { getOpaque, setOpaque, storeBridgeSecret } from "@/lib/server/core-api"
 import { stores } from "@/lib/server/ttl-store"
@@ -23,7 +23,7 @@ export async function GET(req: NextRequest) {
 
   try {
     const config = await getOidcConfig()
-    const currentUrl = publicUrl(req.nextUrl.pathname + req.nextUrl.search)
+    const currentUrl = new URL(oidcCallbackUrl().href + req.nextUrl.search)
 
     const tokenSet = await client.authorizationCodeGrant(config, currentUrl, {
       pkceCodeVerifier: stateData.code_verifier,

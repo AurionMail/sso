@@ -1,6 +1,8 @@
 import * as client from "openid-client"
+import { publicUrl } from "@/lib/server/http"
 
 let cached: Promise<client.Configuration> | undefined
+export const oidcCallbackUrl = () => publicUrl("/login/oidc/callback")
 
 export function getOidcConfig(): Promise<client.Configuration> {
   if (!cached) {
