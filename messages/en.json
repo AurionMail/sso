@@ -56,7 +56,8 @@
       "crypto": "Cryptographic derivation error.",
       "invalidCredentials": "Invalid username or temporary password.",
       "required": "All fields are required.",
-      "generic": "Something went wrong. Please try again."
+      "generic": "Something went wrong. Please try again.",
+      "registrationDisabled": "Registration is currently disabled on this instance. Please contact your administrator."
     }
   },
   "consent": {

@@ -7,6 +7,9 @@ export const runtime = "nodejs"
 
 /**  verify validation_chain + create LDAP user + dépôt de l'enregistrement OPAQUE */
 export async function POST(req: Request) {
+  if(process.env.ALLOW_REGISTERING_WITH_VALIDATION_CHAIN !== "true") {
+    return json({ success: false, error: "registration_disabled" }, 403)
+  }
   const body = await readJson(req)
   let username = str(body?.username).trim().toLowerCase()
   const validationChain = str(body?.validationChain)

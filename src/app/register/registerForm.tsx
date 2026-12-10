@@ -86,6 +86,16 @@ export function RegisterForm({ hint = "", validationChain: defaultTemp = "", isP
       setLoading(false)
     }
   }
+  if(process.env.ALLOW_REGISTERING_WITH_VALIDATION_CHAIN !== "true") {
+    return (
+      <Card>
+        <CardHeader icon={<KeyIcon className="w-8 h-8" />} title={t("title")} subtitle={t("subtitle")} />
+        <div className="px-8 pb-8">
+          <ErrorAlert message={t("errors.registrationDisabled")} />
+        </div>
+      </Card>
+    )
+  }
 
   return (
     <Card>
