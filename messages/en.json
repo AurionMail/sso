@@ -55,6 +55,7 @@
       "samePassword": "The new password must be different from the temporary password.",
       "crypto": "Cryptographic derivation error.",
       "invalidCredentials": "Invalid username or temporary password.",
+      "invalidToken": "Invalid username or validation token.",
       "required": "All fields are required.",
       "generic": "Something went wrong. Please try again.",
       "registrationDisabled": "Registration is currently disabled on this instance. Please contact your administrator."

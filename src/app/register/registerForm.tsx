@@ -34,7 +34,7 @@ export function RegisterForm({ hint = "", validationChain: defaultTemp = "", isP
   const serverError = (code?: string) => {
     switch (code) {
       case "invalid_credentials":
-        return t("errors.invalidCredentials")
+        return t("errors.invalidToken")
       case "required":
         return t("errors.required")
       default:
