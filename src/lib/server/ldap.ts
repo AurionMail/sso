@@ -68,8 +68,9 @@ export async function createLdapUser(
       process.env.LDAP_ADMIN_BIND_PASSWORD || "cool_password",
     );
 
-    const userDn = `uid=${user.username},${process.env.LDAP_USER_DN_PATTERN || "ou=people,dc=domain,dc=org"}`;
-    await client.add(userDn, {
+    const pattern = process.env.LDAP_USER_DN_PATTERN || "uid={username},ou=users,dc=domaine,dc=fr"
+    const dn = pattern.replace("{username}", escapeDnValue(user.username.toLowerCase()))
+    await client.add(dn, {
       objectClass: ["top", "person", "organizationalPerson", "inetOrgPerson"],
       uid: user.username,
       cn: `${user.firstName} ${user.lastName}`.trim(),
