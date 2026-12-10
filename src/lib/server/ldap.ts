@@ -1,4 +1,6 @@
 import { Client } from "ldapts"
+import "server-only";
+
 
 // Échappement RFC 4514 d'une valeur de DN (évite l'injection via le nom d'utilisateur)
 const escapeDnValue = (v: string) =>
@@ -26,3 +28,63 @@ export async function verifyLdapPassword(username: string, password: string): Pr
     await client.unbind().catch(() => {})
   }
 }
+
+
+export type NewLdapUser = {
+  username: string;
+  firstName: string;
+  lastName: string;
+  email?: string;
+  password: string;
+};
+
+export type LdapUser = {
+  username: string;
+  firstName: string | null;
+  lastName: string | null;
+  displayName: string;
+  email: string | null;
+  createdAt: string | null;
+};
+
+
+
+
+
+export async function createLdapUser(
+  user: NewLdapUser
+) {
+  const url = process.env.LDAP_URL || "ldap://localhost:3890";
+
+  const client = new Client({
+    url,
+    timeout: 10_000,
+    connectTimeout: 5_000,
+  });
+
+  try {
+    await client.bind(
+      process.env.LDAP_ADMIN_BIND_DN || "uid=admin,ou=people,dc=aurionmail,dc=org",
+      process.env.LDAP_ADMIN_BIND_PASSWORD || "cool_password",
+    );
+
+    const userDn = `uid=${user.username},${process.env.LDAP_USER_DN_PATTERN || "ou=people,dc=domain,dc=org"}`;
+    await client.add(userDn, {
+      objectClass: ["top", "person", "organizationalPerson", "inetOrgPerson"],
+      uid: user.username,
+      cn: `${user.firstName} ${user.lastName}`.trim(),
+      sn: user.lastName,
+      givenName: user.firstName,
+      userPassword: user.password,
+      ...(user.email ? { mail: user.email } : {}),
+    });
+  } catch (error) { console.log(error);
+    throw new Error(
+      "Unable to create the LDAP user. Check the target DN and service account permissions."
+    );
+  } finally {
+    await client.unbind();
+    return user;
+  }
+}
+

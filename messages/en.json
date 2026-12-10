@@ -49,6 +49,7 @@
     "confirmPassword": "Confirm new password",
     "submit": "Initialize Account",
     "progress": "Computing security key...",
+    "validationChain": "Validation chain",
     "errors": {
       "mismatch": "The two new passwords do not match.",
       "samePassword": "The new password must be different from the temporary password.",
