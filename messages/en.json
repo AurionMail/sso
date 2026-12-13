@@ -9,7 +9,10 @@
     "denyAccess": "Deny access",
     "progress": "Derivating your password...",
     "invalidCredentials": "Unable to connect. Maybe, either your username or password is invalid, or your account is blocked.",
-    "ssoError": "Authentication with the external provider failed. Please try again."
+    "ssoError": "Authentication with the external provider failed. Please try again.",
+    "showEnableCode": "I have an enable code",
+    "hideEnableCode": "Hide enable code",
+    "enableCode": "Enable code"
   },
   "logout": {
     "title": "SSO Logout",

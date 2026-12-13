@@ -182,14 +182,14 @@ export function LoginForm({ challenge, hint = "", webmailDomain, initialError = 
                 aria-controls="enableCode"
                 className="text-xs underline opacity-80 hover:opacity-100 disabled:opacity-40"
               >
-                {showEnableCode ? "Masquer le code de réactivation" : "J'ai un code de réactivation"}
+                {showEnableCode ? t("hideEnableCode") : t("showEnableCode")}
               </button>
             </div>
 
             {showEnableCode && (
               <div className="space-y-1.5">
                 <label htmlFor="enableCode" className={labelCls}>
-                  Code de réactivation
+                  {t("enableCode")}
                 </label>
                 <input
                   type="text"

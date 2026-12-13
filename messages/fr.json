@@ -9,7 +9,10 @@
     "denyAccess": "Refuser l'accès",
     "progress": "Dérivation de votre mot de passe...",
     "invalidCredentials": "Connexion impossible. Votre nom d'utilisateur ou votre mot de passe est peut-être invalide, ou votre compte est bloqué.",
-    "ssoError": "L'authentification auprès du fournisseur externe a échoué. Veuillez réessayer."
+    "ssoError": "L'authentification auprès du fournisseur externe a échoué. Veuillez réessayer.",
+    "showEnableCode": "J'ai un code de réactivation",
+    "hideEnableCode": "Masquer le code de réactivation",
+    "enableCode": "Code de réactivation"
   },
   "logout": {
     "title": "Déconnexion SSO",
