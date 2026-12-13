@@ -5,7 +5,7 @@ const internalHeaders = () => ({
 })
 
 /** Enregistrement OPAQUE d'un utilisateur dans l'API Core. */
-export async function getOpaque(username: string): Promise<string | null> {
+export async function getOpaque(username: string): Promise<{opaque: string, state: string} | null> {
   try {
     const res = await fetch(url("/api/internal/opaque/get"), {
       method: "POST",
@@ -15,7 +15,7 @@ export async function getOpaque(username: string): Promise<string | null> {
     })
     if (!res.ok) return null
     const data = await res.json()
-    return data.opaque || null
+    return {opaque: data.opaque, state: data.state}
   } catch (err) {
     console.error("Can't get OPAQUE record from Core API:", err)
     return null
@@ -76,4 +76,47 @@ export async function getCurrentUser(token: string): Promise<{ email: string } |
 export async function invalidateTokens(token: string): Promise<boolean> {
   const res = await fetch(url("/api/auth/logout"), { headers: bearer(token), cache: "no-store" })
   return res.ok
+}
+
+export type VerifyUnlockCodeResult =
+  | { valid: true; state: string }
+  | { valid: false; state?: string; reason?: string; error?: string }
+
+export async function verifyUnlockCode(params: {
+  targetUserId?: string
+  targetUsername?: string
+  unlockCode: string
+}): Promise<VerifyUnlockCodeResult> {
+  try {
+    const body: Record<string, string> = {
+      unlock_code: params.unlockCode,
+    }
+    if (params.targetUserId) body.target_user_id = params.targetUserId
+    if (params.targetUsername) body.target_username = params.targetUsername
+
+    const res = await fetch(url("/api/internal/proxies/verify-code"), {
+      method: "POST",
+      headers: internalHeaders(),
+      body: JSON.stringify(body),
+      cache: "no-store",
+    })
+
+    const data = await res.json().catch(() => ({}))
+
+    if (!res.ok) {
+      return {
+        valid: false,
+        error: typeof data?.error === "string" ? data.error : `HTTP ${res.status}`,
+      }
+    }
+
+    return {
+      valid: Boolean(data?.valid),
+      state: typeof data?.state === "string" ? data.state : undefined,
+      reason: typeof data?.reason === "string" ? data.reason : undefined,
+    }
+  } catch (err) {
+    console.error("[CoreAPI] Error verifying unlock code:", err)
+    return { valid: false, error: "Network or server error" }
+  }
 }

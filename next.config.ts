@@ -9,6 +9,7 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   experimental : {agentUpgrade: false},
   serverExternalPackages: ["@serenity-kit/opaque", "ldapts"],
+  allowedDevOrigins: ['127.0.0.1'],
   async headers() {
     return [
       {

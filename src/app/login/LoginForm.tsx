@@ -28,8 +28,18 @@ export function LoginForm({ challenge, hint = "", webmailDomain, initialError = 
 
   const [username, setUsername] = useState(hint)
   const [password, setPassword] = useState("")
+  const [showEnableCode, setShowEnableCode] = useState(false)
+  const [enableCode, setEnableCode] = useState("")
   const [error, setError] = useState(initialError)
   const [loading, setLoading] = useState(false)
+
+  function toggleEnableCode() {
+    setShowEnableCode((prev) => {
+      const next = !prev
+      if (!next) setEnableCode("")
+      return next
+    })
+  }
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -38,6 +48,7 @@ export function LoginForm({ challenge, hint = "", webmailDomain, initialError = 
 
     try {
       const user = username.trim()
+      const trimmedEnableCode = showEnableCode ? enableCode.trim() : ""
       const opaque = await loadOpaque()
       const hashed = await hashPassword(password, user)
 
@@ -64,7 +75,16 @@ export function LoginForm({ challenge, hint = "", webmailDomain, initialError = 
       }
       setPassword("")
 
-      const res = await postJson("/api/login", {
+      const payload: {
+        challenge: string
+        username: string
+        opaqueSessionId: string
+        opaqueKe3: string
+        secret: string
+        secretId: string
+        loginToken: string
+        enableCode?: string
+      } = {
         challenge,
         username: user,
         opaqueSessionId: sessionId,
@@ -72,7 +92,13 @@ export function LoginForm({ challenge, hint = "", webmailDomain, initialError = 
         secret: ciphertextHex,
         secretId,
         loginToken,
-      })
+      }
+
+      if (trimmedEnableCode) {
+        payload.enableCode = trimmedEnableCode
+      }
+
+      const res = await postJson("/api/login", payload)
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || "Login failed")
 
@@ -146,6 +172,40 @@ export function LoginForm({ challenge, hint = "", webmailDomain, initialError = 
                 className={inputCls}
               />
             </div>
+
+            <div className="pt-1">
+              <button
+                type="button"
+                onClick={toggleEnableCode}
+                disabled={loading}
+                aria-expanded={showEnableCode}
+                aria-controls="enableCode"
+                className="text-xs underline opacity-80 hover:opacity-100 disabled:opacity-40"
+              >
+                {showEnableCode ? "Masquer le code de réactivation" : "J'ai un code de réactivation"}
+              </button>
+            </div>
+
+            {showEnableCode && (
+              <div className="space-y-1.5">
+                <label htmlFor="enableCode" className={labelCls}>
+                  Code de réactivation
+                </label>
+                <input
+                  type="text"
+                  id="enableCode"
+                  name="enableCode"
+                  value={enableCode}
+                  onChange={(e) => setEnableCode(e.target.value)}
+                  autoComplete="one-time-code"
+                  spellCheck={false}
+                  autoCapitalize="characters"
+                  disabled={loading}
+                  placeholder="XXXXXXXXXXXX"
+                  className={inputCls}
+                />
+              </div>
+            )}
           </fieldset>
 
           <div className="space-y-3 pt-1">
