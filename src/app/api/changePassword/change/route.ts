@@ -19,7 +19,7 @@ export async function POST(req: Request) {
     return corsJson({ error: "Invalid authentication payload." }, 400)
   }
 
-  const result = finishOpaqueLogin(opaqueSessionId, username, opaqueKe3)
+  const result = await finishOpaqueLogin(opaqueSessionId, username, opaqueKe3)
   if (result === "invalid_session") return corsJson({ error: "Invalid authentication payload." }, 400)
   if (result !== "ok") return corsJson({ error: "Invalid password." }, 400)
 
