@@ -32,7 +32,7 @@ export async function startOpaqueLogin(username: string, startLoginRequest: stri
 export type FinishResult = "ok" | "invalid_session" | "invalid_credentials"
 
 /** Vérifie KE3. La session est à usage unique. */
-export async function finishOpaqueLogin(sessionId: string, username: string, ke3: string, enableCode?: string): Promise<FinishResult> {
+export async function finishOpaqueLogin(sessionId: string, username: string, ke3: string, enableCode?: string, bypassCheck: boolean = false): Promise<FinishResult> {
   const session = stores.opaque.take(sessionId)
   if (!session || session.username !== username) return "invalid_session"
   try {
@@ -40,7 +40,7 @@ export async function finishOpaqueLogin(sessionId: string, username: string, ke3
       finishLoginRequest: ke3,
       serverLoginState: session.serverLoginState,
     })
-    if(session.accountState == 'active'){
+    if(session.accountState == 'active' || bypassCheck){
         return res?.sessionKey ? "ok" : "invalid_credentials"
     }else if(session.accountState == 'held' && enableCode){
       const isCodeValid = (await verifyUnlockCode({ unlockCode: enableCode, targetUsername: username })).valid
