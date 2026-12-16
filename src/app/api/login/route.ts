@@ -44,7 +44,6 @@ export async function POST(req: Request) {
       acceptOAuth2LoginRequest: {
         subject: username,
         remember: true,
-        remember_for: 28800,
         acr,
       },
     })
