@@ -5,6 +5,7 @@ import { RegisterForm } from "./registerForm"
 
 export default async function InitPage() {
   const t = await getTranslations("init")
+  const apiUrl = process.env.CORE_API_URL ?? ""
 
   if (process.env.ALLOW_REGISTERING_WITH_VALIDATION_CHAIN !== "true") {
     return (
@@ -21,5 +22,5 @@ export default async function InitPage() {
     )
   }
 
-  return <RegisterForm />
+  return <RegisterForm apiUrl={apiUrl}  />
 }

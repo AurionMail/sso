@@ -120,3 +120,20 @@ export async function verifyUnlockCode(params: {
     return { valid: false, error: "Network or server error" }
   }
 }
+
+export async function isUsernameTaken(username: string): Promise<boolean> {
+
+  const res = await fetch(url(`/api/auth/check`), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username }),
+    cache: "no-store",
+  })
+
+  if (!res.ok) {
+    throw new Error(`Username check failed with status ${res.status}`)
+  }
+
+  const data: { exists?: boolean } = await res.json()
+  return Boolean(data.exists)
+}

@@ -1,9 +1,10 @@
 import { json, readJson, str } from "@/lib/server/http"
 import { createLdapUser } from "@/lib/server/ldap"
-import { setOpaque } from "@/lib/server/core-api"
+import { isUsernameTaken, setOpaque } from "@/lib/server/core-api"
 import { checkValidationChainValidity } from "@/lib/server/validation-chain"
 
 export const runtime = "nodejs"
+
 
 /**  verify validation_chain + create LDAP user + dépôt de l'enregistrement OPAQUE */
 export async function POST(req: Request) {
@@ -15,7 +16,12 @@ export async function POST(req: Request) {
   const validationChain = str(body?.validationChain)
   const record = str(body?.opaqueRegistrationRecord)
 
-  if (!username || !validationChain || !record || username.length < 3) {
+  if (!username || !validationChain || !record) {
+    return json({ success: false, error: "required" }, 400)
+  }
+
+  username = username.split("@")[0]
+  if (!username || username.length < 3) {
     return json({ success: false, error: "required" }, 400)
   }
 
@@ -23,14 +29,19 @@ export async function POST(req: Request) {
     if (!(await checkValidationChainValidity(validationChain))) {
       return json({ success: false, error: "invalid_credentials" }, 401)
     }
-    username = username.split("@")[0]
-    const email = username+"@"+process.env.MAIL_DOMAIN
-  
-    const newUser = await createLdapUser({
+
+    // Vérification avant toute création LDAP ou OPAQUE
+    if (await isUsernameTaken(username)) {
+      return json({ success: false, error: "username_taken" }, 409)
+    }
+
+    const email = `${username}@${process.env.MAIL_DOMAIN}`
+
+    await createLdapUser({
       username,
       firstName: "",
       lastName: "",
-      email: email,
+      email,
       password: crypto.randomUUID(),
     })
 
