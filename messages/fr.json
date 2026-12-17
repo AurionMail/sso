@@ -60,7 +60,8 @@
       "invalidCredentials": "Nom d'utilisateur ou mot de passe temporaire invalide.",
       "invalidToken": "Nom d'utilisateur ou code de validation invalide.",
       "required": "Tous les champs sont obligatoires.",
-      "generic": "Une erreur est survenue. Veuillez réessayer."
+      "generic": "Une erreur est survenue. Veuillez réessayer.",
+      "usernameTaken": "Ce nom d'utilisateur est déjà pris. Veuillez en choisir un autre."
     }
   },
   "consent": {

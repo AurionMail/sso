@@ -61,7 +61,8 @@
       "invalidToken": "Invalid username or validation token.",
       "required": "All fields are required.",
       "generic": "Something went wrong. Please try again.",
-      "registrationDisabled": "Registration is currently disabled on this instance. Please contact your administrator."
+      "registrationDisabled": "Registration is currently disabled on this instance. Please contact your administrator.",
+      "usernameTaken": "This username is already taken. Please choose another one."
     }
   },
   "consent": {
