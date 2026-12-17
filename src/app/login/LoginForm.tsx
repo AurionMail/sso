@@ -215,10 +215,6 @@ export function LoginForm({ challenge, hint = "", webmailDomain, initialError = 
                 <span>{loading ? t("progress") : t("submit")}</span>
               </div>
             </button>
-
-            <button type="button" id="reject" disabled={loading} onClick={onDeny} className={ghostBtnCls}>
-              {t("denyAccess")}
-            </button>
           </div>
         </form>
       </div>
