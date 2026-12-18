@@ -12,11 +12,12 @@ export async function POST(req: Request) {
   const username = str(body?.username).trim()
   const opaqueSessionId = str(body?.opaqueSessionId)
   const opaqueKe3 = str(body?.opaqueKe3)
+  const enableCode = str(body?.enableCode) || undefined
   if (!challenge || !username || !opaqueSessionId || !opaqueKe3) {
     return json({ error: "Invalid authentication payload." }, 400)
   }
 
-  const result = finishOpaqueLogin(opaqueSessionId, username, opaqueKe3)
+  const result = await finishOpaqueLogin(opaqueSessionId, username, opaqueKe3, enableCode)
   if (result === "invalid_session") return json({ error: "Invalid authentication payload." }, 401)
   if (result !== "ok") return json({ error: "Incorrect username or password." }, 401)
 
@@ -43,7 +44,6 @@ export async function POST(req: Request) {
       acceptOAuth2LoginRequest: {
         subject: username,
         remember: true,
-        remember_for: 28800,
         acr,
       },
     })

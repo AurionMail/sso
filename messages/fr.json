@@ -9,7 +9,10 @@
     "denyAccess": "Refuser l'accès",
     "progress": "Dérivation de votre mot de passe...",
     "invalidCredentials": "Connexion impossible. Votre nom d'utilisateur ou votre mot de passe est peut-être invalide, ou votre compte est bloqué.",
-    "ssoError": "L'authentification auprès du fournisseur externe a échoué. Veuillez réessayer."
+    "ssoError": "L'authentification auprès du fournisseur externe a échoué. Veuillez réessayer.",
+    "showEnableCode": "J'ai un code de réactivation",
+    "hideEnableCode": "Masquer le code de réactivation",
+    "enableCode": "Code de réactivation"
   },
   "logout": {
     "title": "Déconnexion SSO",
@@ -49,13 +52,16 @@
     "confirmPassword": "Confirmer le nouveau mot de passe",
     "submit": "Initialiser le compte",
     "progress": "Calcul de la clé de sécurité...",
+    "validationChain": "Code de validation",
     "errors": {
       "mismatch": "Les deux nouveaux mots de passe ne correspondent pas.",
       "samePassword": "Le nouveau mot de passe doit être différent du mot de passe temporaire.",
       "crypto": "Erreur de dérivation cryptographique.",
       "invalidCredentials": "Nom d'utilisateur ou mot de passe temporaire invalide.",
+      "invalidToken": "Nom d'utilisateur ou code de validation invalide.",
       "required": "Tous les champs sont obligatoires.",
-      "generic": "Une erreur est survenue. Veuillez réessayer."
+      "generic": "Une erreur est survenue. Veuillez réessayer.",
+      "usernameTaken": "Ce nom d'utilisateur est déjà pris. Veuillez en choisir un autre."
     }
   },
   "consent": {

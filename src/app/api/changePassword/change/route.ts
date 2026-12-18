@@ -1,7 +1,7 @@
 import { corsJson, corsPreflight } from "@/lib/server/cors"
 import { readJson, str } from "@/lib/server/http"
 import { finishOpaqueLogin } from "@/lib/server/opaque-server"
-import { setOpaque } from "@/lib/server/core-api"
+import { getCurrentUser, setOpaque } from "@/lib/server/core-api"
 
 export const runtime = "nodejs"
 
@@ -14,12 +14,18 @@ export async function POST(req: Request) {
   const opaqueSessionId = str(body?.opaqueSessionId)
   const opaqueKe3 = str(body?.opaqueKe3)
   const newRecord = str(body?.newRecord)
+  const coreAPIToken = str(body?.coreAPIToken)
 
   if (!username || !opaqueSessionId || !opaqueKe3) {
     return corsJson({ error: "Invalid authentication payload." }, 400)
   }
+  // check if coreAPIToken is valid
+  const user  = await getCurrentUser(coreAPIToken)
 
-  const result = finishOpaqueLogin(opaqueSessionId, username, opaqueKe3)
+  if (!coreAPIToken) return corsJson({ error: "no coreAPIToken provided" }, 400)
+  if (!user) return corsJson({ error: "Invalid coreAPIToken." }, 400)
+
+  const result = await finishOpaqueLogin(opaqueSessionId, username, opaqueKe3, undefined, true)
   if (result === "invalid_session") return corsJson({ error: "Invalid authentication payload." }, 400)
   if (result !== "ok") return corsJson({ error: "Invalid password." }, 400)
 

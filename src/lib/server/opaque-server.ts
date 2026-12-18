@@ -1,5 +1,5 @@
 import * as opaque from "@serenity-kit/opaque"
-import { getOpaque } from "./core-api"
+import { getOpaque, verifyUnlockCode } from "./core-api"
 import { stores } from "./ttl-store"
 
 export { opaque }
@@ -21,18 +21,18 @@ export async function startOpaqueLogin(username: string, startLoginRequest: stri
   const { serverLoginState, loginResponse } = opaque.server.startLogin({
     serverSetup: await getServerSetup(),
     userIdentifier: username,
-    registrationRecord,
+    registrationRecord: registrationRecord.opaque,
     startLoginRequest,
   })
 
-  const sessionId = stores.opaque.put({ serverLoginState, username })
+  const sessionId = stores.opaque.put({ serverLoginState, username, accountState: registrationRecord.state })
   return { sessionId, loginResponse }
 }
 
 export type FinishResult = "ok" | "invalid_session" | "invalid_credentials"
 
 /** Vérifie KE3. La session est à usage unique. */
-export function finishOpaqueLogin(sessionId: string, username: string, ke3: string): FinishResult {
+export async function finishOpaqueLogin(sessionId: string, username: string, ke3: string, enableCode?: string, bypassCheck: boolean = false): Promise<FinishResult> {
   const session = stores.opaque.take(sessionId)
   if (!session || session.username !== username) return "invalid_session"
   try {
@@ -40,7 +40,14 @@ export function finishOpaqueLogin(sessionId: string, username: string, ke3: stri
       finishLoginRequest: ke3,
       serverLoginState: session.serverLoginState,
     })
-    return res?.sessionKey ? "ok" : "invalid_credentials"
+    if(session.accountState == 'active' || bypassCheck){
+        return res?.sessionKey ? "ok" : "invalid_credentials"
+    }else if(session.accountState == 'held' && enableCode){
+      const isCodeValid = (await verifyUnlockCode({ unlockCode: enableCode, targetUsername: username })).valid
+      return (isCodeValid && res?.sessionKey) ? "ok" : "invalid_credentials"
+    }else{
+      return "invalid_credentials"
+    }
   } catch (err) {
     console.error("[OPAQUE] KE3 validation failed:", err)
     return "invalid_credentials"

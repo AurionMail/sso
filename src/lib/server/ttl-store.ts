@@ -26,7 +26,7 @@ class TtlStore<T> {
 }
 
 type Stores = {
-  opaque: TtlStore<{ serverLoginState: string; username: string }>
+  opaque: TtlStore<{ serverLoginState: string; username: string, accountState: string }>
   oidc: TtlStore<{ challenge: string; code_verifier: string }>
   ssoHandoff: TtlStore<{ redirect_to: string; core_api_token: string }>
 }

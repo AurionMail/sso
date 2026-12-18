@@ -36,7 +36,6 @@ export async function POST(req: Request) {
           id_token: { email: consentRequest.subject, sub: consentRequest.subject },
         },
         remember: Boolean(body?.remember),
-        remember_for: 3600,
       },
     })
     return json({ redirect_to })
