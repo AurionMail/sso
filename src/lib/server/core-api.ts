@@ -157,7 +157,7 @@ export async function storeRecoveryKeys(params: {
   format?: string
   keys: RecoveryKeyEntryPayload[]
 }): Promise<void> {
-  const res = await fetch(url("/api/recovery-vault/keys"), {
+  const res = await fetch(url("/api/internal/recovery-vault/keys"), {
     method: "POST",
     headers: internalHeaders(),
     body: JSON.stringify({
