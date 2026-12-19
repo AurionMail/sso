@@ -39,16 +39,26 @@ function toBase64(bytes: Uint8Array): string {
   return btoa(bin)
 }
 
-export function generateRecoveryWords(wordCount = 15): { words: string[]; entropy: Uint8Array } {
-  const entropy = new Uint8Array(16)
-  crypto.getRandomValues(entropy)
+function randomIndex(maxExclusive: number): number {
+  if (maxExclusive <= 0) throw new Error("WORD_LIST must not be empty")
+  const maxUint32 = 0xffffffff
+  const limit = maxUint32 - (maxUint32 % maxExclusive)
+  const buf = new Uint32Array(1)
 
+  while (true) {
+    crypto.getRandomValues(buf)
+    if (buf[0] < limit) {
+      return buf[0] % maxExclusive
+    }
+  }
+}
+
+export function generateRecoveryWords(wordCount = 15): { words: string[] } {
   const words: string[] = []
   for (let i = 0; i < wordCount; i++) {
-    const idx = (entropy[i % entropy.length] + i * 31) % WORD_LIST.length
-    words.push(WORD_LIST[idx])
+    words.push(WORD_LIST[randomIndex(WORD_LIST.length)])
   }
-  return { words, entropy }
+  return { words }
 }
 
 async function deriveAesKeyWithArgon2id(
