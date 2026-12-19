@@ -137,3 +137,37 @@ export async function isUsernameTaken(username: string): Promise<boolean> {
   const data: { exists?: boolean } = await res.json()
   return Boolean(data.exists)
 }
+
+
+export type RecoveryKeyEntryPayload = {
+  id: string
+  type: "words" | "pass" | "user"
+  alg: "AES-256-GCM" | "PGP"
+  kdf?: "argon2id" | "pbkdf2-sha256"
+  kdf_params?: { m: number; t: number; p: number }
+  salt?: string
+  iv?: string
+  user_mail?: string
+  ciphertext: string
+  hash?: string
+}
+
+export async function storeRecoveryKeys(params: {
+  username: string
+  format?: string
+  keys: RecoveryKeyEntryPayload[]
+}): Promise<void> {
+  const res = await fetch(url("/api/internal/recovery-vault/keys"), {
+    method: "POST",
+    headers: internalHeaders(),
+    body: JSON.stringify({
+      username: params.username,
+      format: params.format ?? "aurionmail-recovery-data",
+      keys: params.keys,
+    }),
+    cache: "no-store",
+  })
+  if (!res.ok) {
+    throw new Error(`Error storing recovery keys: ${res.status} ${res.statusText}`)
+  }
+}
