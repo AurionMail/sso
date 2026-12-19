@@ -1,4 +1,5 @@
 import { jsPDF } from "jspdf"
+import { argon2id } from "hash-wasm"
 import { WORD_LIST } from "./wordlist"
 
 export type KDFParams = {
@@ -26,6 +27,12 @@ export type GeneratedRecoveryBundle = {
   entries: RecoveryKeyEntry[]
 }
 
+const ARGON2_PARAMS: KDFParams = {
+  m: 65536, // 64 MiB (en KiB)
+  t: 3,     // itérations
+  p: 1,     // parallélisme
+}
+
 function toBase64(bytes: Uint8Array): string {
   let bin = ""
   for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i])
@@ -44,17 +51,24 @@ export function generateRecoveryWords(wordCount = 15): { words: string[]; entrop
   return { words, entropy }
 }
 
-async function deriveAesKeyFromSecret(secret: string, salt: Uint8Array, iterations = 210_000): Promise<CryptoKey> {
-  const enc = new TextEncoder()
-  const baseKey = await crypto.subtle.importKey("raw", enc.encode(secret), "PBKDF2", false, ["deriveKey"])
-  return crypto.subtle.deriveKey(
-    {
-      name: "PBKDF2",
-      salt: salt as unknown as BufferSource,
-      iterations,
-      hash: "SHA-256",
-    },
-    baseKey,
+async function deriveAesKeyWithArgon2id(
+  secret: string,
+  salt: Uint8Array,
+  params: KDFParams = ARGON2_PARAMS
+): Promise<CryptoKey> {
+  const rawKey = await argon2id({
+    password: secret,
+    salt,
+    parallelism: params.p,
+    iterations: params.t,
+    memorySize: params.m,
+    hashLength: 32,
+    outputType: "binary",
+  })
+
+  return crypto.subtle.importKey(
+    "raw",
+    rawKey as unknown as BufferSource,
     { name: "AES-GCM", length: 256 },
     false,
     ["encrypt"]
@@ -73,8 +87,7 @@ async function wrapKeyWithSecret(
   crypto.getRandomValues(salt)
   crypto.getRandomValues(iv)
 
-  const iterations = 210_000
-  const aesKey = await deriveAesKeyFromSecret(secret, salt, iterations)
+  const aesKey = await deriveAesKeyWithArgon2id(secret, salt, ARGON2_PARAMS)
   const cipherBuffer = await crypto.subtle.encrypt(
     { name: "AES-GCM", iv: iv as unknown as BufferSource },
     aesKey,
@@ -85,8 +98,8 @@ async function wrapKeyWithSecret(
     id,
     type,
     alg: "AES-256-GCM",
-    kdf: "pbkdf2-sha256",
-    kdf_params: { m: 0, t: iterations, p: 1 },
+    kdf: "argon2id",
+    kdf_params: { ...ARGON2_PARAMS },
     salt: toBase64(salt),
     iv: toBase64(iv),
     ciphertext: toBase64(new Uint8Array(cipherBuffer)),
@@ -98,11 +111,11 @@ async function sha256Hex(input: string): Promise<string> {
   const buffer = await crypto.subtle.digest(
     "SHA-256",
     new TextEncoder().encode(input)
-  );
+  )
 
   return Array.from(new Uint8Array(buffer))
     .map((byte) => byte.toString(16).padStart(2, "0"))
-    .join("");
+    .join("")
 }
 
 export async function createRecoveryBundle(password: string): Promise<GeneratedRecoveryBundle> {
