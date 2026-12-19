@@ -160,7 +160,7 @@ export function downloadRecoveryPdf(username: string, words: string[]) {
 
   doc.setFontSize(13)
   words.forEach((word, index) => {
-    const col = index < 6 ? 20 : 110
+    const col = index < 6 ? 20 : (index < 12 ? 80 : 140)
     const row = 65 + (index % 6) * 12
     doc.text(`${index + 1}. ${word}`, col, row)
   })

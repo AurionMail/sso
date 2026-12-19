@@ -14,6 +14,13 @@
     "hideEnableCode": "Masquer le code de réactivation",
     "enableCode": "Code de réactivation"
   },
+    "recovery" : {
+    "note": "Sauvegardez ces mots de récupération dans un endroit sûr. Ils peuvent être utilisés pour récupérer votre compte et vos données si vous perdez votre mot de passe. Vous ne les verrez qu'une seule fois.",
+    "download": "Télécharger le PDF de récupération",
+    "downloaded": "PDF téléchargé (vérifiez votre disque)",
+    "confirm": "J'ai sauvegardé les mots de récupération",
+    "continue": "Se connecter à mon compte"
+  },
   "logout": {
     "title": "Déconnexion SSO",
     "subtitle": "Voulez-vous vraiment vous déconnecter ?",
