@@ -171,3 +171,54 @@ export async function storeRecoveryKeys(params: {
     throw new Error(`Error storing recovery keys: ${res.status} ${res.statusText}`)
   }
 }
+
+export type KDFParams = {
+  m: number
+  t: number
+  p: number
+}
+
+export type EncryptedMasterKeyPayload = {
+  version: number
+  alg: string
+  iv: string
+  ciphertext: string
+  aad?: string
+}
+
+export type WordsRecoveryResponse = {
+  format: string
+  version: number
+  recovery_key: RecoveryKeyEntryPayload
+  encrypted_master_key: EncryptedMasterKeyPayload
+}
+
+export async function getWordsRecoveryBundle(params: {
+  username: string
+  hash: string
+}): Promise<WordsRecoveryResponse | null> {
+  try {
+    const res = await fetch(url("/api/internal/recovery-vault/words"), {
+      method: "POST",
+      headers: internalHeaders(),
+      body: JSON.stringify({
+        username: params.username,
+        hash: params.hash,
+      }),
+      cache: "no-store",
+    })
+
+    if (res.status === 404 || res.status === 400) {
+      return null
+    }
+
+    if (!res.ok) {
+      throw new Error(`Error fetching words recovery bundle: ${res.status} ${res.statusText}`)
+    }
+
+    return (await res.json()) as WordsRecoveryResponse
+  } catch (err) {
+    console.error("[CoreAPI] Error fetching words recovery bundle:", err)
+    throw err
+  }
+}

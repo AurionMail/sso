@@ -1,6 +1,7 @@
 import { jsPDF } from "jspdf"
 import { argon2id } from "hash-wasm"
 import { WORD_LIST } from "./wordlist"
+import { bufferToHex, sha256Hex } from "./crypto"
 
 export type KDFParams = {
   m: number
@@ -31,12 +32,6 @@ const ARGON2_PARAMS: KDFParams = {
   m: 65536, // 64 MiB (en KiB)
   t: 3,     // itérations
   p: 1,     // parallélisme
-}
-
-function toBase64(bytes: Uint8Array): string {
-  let bin = ""
-  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i])
-  return btoa(bin)
 }
 
 function randomIndex(maxExclusive: number): number {
@@ -110,22 +105,11 @@ async function wrapKeyWithSecret(
     alg: "AES-256-GCM",
     kdf: "argon2id",
     kdf_params: { ...ARGON2_PARAMS },
-    salt: toBase64(salt),
-    iv: toBase64(iv),
-    ciphertext: toBase64(new Uint8Array(cipherBuffer)),
+    salt: bufferToHex(salt),
+    iv: bufferToHex(iv),
+    ciphertext: bufferToHex(new Uint8Array(cipherBuffer)),
     hash,
   }
-}
-
-async function sha256Hex(input: string): Promise<string> {
-  const buffer = await crypto.subtle.digest(
-    "SHA-256",
-    new TextEncoder().encode(input)
-  )
-
-  return Array.from(new Uint8Array(buffer))
-    .map((byte) => byte.toString(16).padStart(2, "0"))
-    .join("")
 }
 
 export async function createRecoveryBundle(password: string): Promise<GeneratedRecoveryBundle> {

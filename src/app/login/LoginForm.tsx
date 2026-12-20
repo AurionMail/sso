@@ -41,6 +41,12 @@ export function LoginForm({ challenge, hint = "", webmailDomain, initialError = 
     })
   }
 
+  function startRecovery(){
+    // put challenge, with data of start in local storage and redirect to recovery page
+    localStorage.setItem("login_challenge", JSON.stringify({challenge, date: new Date().toISOString()}))
+    window.location.href = "/recovery"
+  }
+
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
     setLoading(true)
@@ -173,7 +179,7 @@ export function LoginForm({ challenge, hint = "", webmailDomain, initialError = 
               />
             </div>
 
-            <div className="pt-1">
+            <div className="mt-[-8] flex items-center justify-between">
               <button
                 type="button"
                 onClick={toggleEnableCode}
@@ -183,6 +189,15 @@ export function LoginForm({ challenge, hint = "", webmailDomain, initialError = 
                 className="text-xs underline opacity-80 hover:opacity-100 disabled:opacity-40"
               >
                 {showEnableCode ? t("hideEnableCode") : t("showEnableCode")}
+              </button>
+
+              <button
+                type="button"
+                onClick={startRecovery}
+                disabled={loading}
+                className="text-xs underline opacity-80 hover:opacity-100 disabled:opacity-40"
+              >
+                {t("startRecovery")}
               </button>
             </div>
 

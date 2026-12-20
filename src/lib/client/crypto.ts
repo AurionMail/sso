@@ -27,11 +27,18 @@ async function deriveKeyFromSeed(seedBytes: Uint8Array): Promise<CryptoKey> {
 }
 
 // Adapter bufferToHex pour accepter TypedArray ou ArrayBuffer
-function bufferToHex(buffer: ArrayBuffer | ArrayBufferView): string {
+export function bufferToHex(buffer: ArrayBuffer | ArrayBufferView): string {
   const bytes = buffer instanceof ArrayBuffer ? new Uint8Array(buffer) : new Uint8Array(buffer.buffer, buffer.byteOffset, buffer.byteLength)
   return Array.from(bytes)
     .map((b) => b.toString(16).padStart(2, '0'))
     .join('')
+}
+
+export async function sha256Hex(input: string): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(input))
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("")
 }
 
 export async function processSecret(secretValue: string) {
@@ -61,7 +68,8 @@ export function sendSecretToWebmailBridge(
   id: string,
   seedHex: string,
   ivHex: string,
-  loginToken: string
+  loginToken: string,
+  recovery: boolean = false
 ): Promise<void> {
   return new Promise((resolve, reject) => {
     const iframe = document.createElement('iframe')
@@ -98,6 +106,7 @@ export function sendSecretToWebmailBridge(
           type: 'WRITE_SECRET',
           secret: { id, seed: seedHex, iv: ivHex },
           login_token: loginToken,
+          recovery,
         },
         webmailDomain
       )

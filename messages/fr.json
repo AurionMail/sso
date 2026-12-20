@@ -12,7 +12,8 @@
     "ssoError": "L'authentification auprès du fournisseur externe a échoué. Veuillez réessayer.",
     "showEnableCode": "J'ai un code de réactivation",
     "hideEnableCode": "Masquer le code de réactivation",
-    "enableCode": "Code de réactivation"
+    "enableCode": "Code de réactivation",
+    "startRecovery": "Impossible d'accéder à votre compte ?"
   },
     "recovery" : {
     "note": "Sauvegardez ces mots de récupération dans un endroit sûr. Ils peuvent être utilisés pour récupérer votre compte et vos données si vous perdez votre mot de passe. Vous ne les verrez qu'une seule fois.",
