@@ -69,7 +69,7 @@ export function sendSecretToWebmailBridge(
   seedHex: string,
   ivHex: string,
   loginToken: string,
-  recovery: boolean = false
+  recovery: string = 'false'
 ): Promise<void> {
   return new Promise((resolve, reject) => {
     const iframe = document.createElement('iframe')

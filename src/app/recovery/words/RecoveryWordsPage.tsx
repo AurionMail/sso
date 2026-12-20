@@ -86,7 +86,7 @@ export default function RecoveryWordsPage({webmailDomain}: {webmailDomain: strin
       const secretId = crypto.randomUUID()
        const loginToken = crypto.randomUUID()
         if (webmailDomain) {
-              await sendSecretToWebmailBridge(webmailDomain, secretId, seedHex, ivHex, loginToken, true)
+              await sendSecretToWebmailBridge(webmailDomain, secretId, seedHex, ivHex, loginToken, 'true')
         }
 
       // send cipher text to webmail with secret ID, to allow redirecting. Before, 
