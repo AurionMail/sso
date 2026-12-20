@@ -40,6 +40,7 @@ type Props = {
   onUsernameChange?: (value: string) => void
   onServerErrorCode?: (code?: string) => void
   requireDifferentFromSecret?: boolean
+  username?: string
 }
 
 export function OnboardingCredentialsForm({
@@ -59,11 +60,14 @@ export function OnboardingCredentialsForm({
   mapServerError,
   onUsernameChange,
   onServerErrorCode,
+  username: controlledUsername,
   requireDifferentFromSecret = false,
 }: Props) {
   const t = useTranslations("init")
 
-  const [username, setUsername] = useState(hint)
+  const [internalUsername, setInternalUsername] = useState(hint)
+  const username = controlledUsername ?? internalUsername
+
   const [secret, setSecret] = useState(initialSecret)
   const [newPassword, setNewPassword] = useState("")
   const [confirmPassword, setConfirmPassword] = useState("")
@@ -74,7 +78,7 @@ export function OnboardingCredentialsForm({
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
     setError("")
-
+    console.log("Submitting with", { username, secret, newPassword, confirmPassword })
     const cleanUsername = username.trim().toLowerCase()
     if (!cleanUsername || !secret || !newPassword) return setError(t("errors.required"))
     if (blockSubmit) return setError(mapServerError("username_taken", t))
@@ -155,7 +159,7 @@ export function OnboardingCredentialsForm({
                       name="username"
                       value={username}
                       onChange={(e) => {
-                        setUsername(e.target.value)
+                        setInternalUsername(e.target.value)
                         onUsernameChange?.(e.target.value)
                       }}
                       required

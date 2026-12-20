@@ -157,6 +157,7 @@ export function RegisterForm({
       initialError={initialError}
       blockSubmit={isSubmitDisabled}
       usernameSlot={usernameSlot}
+      username={username}
       extraUsernameMessage={extraUsernameMessage}
       mapServerError={mapRegisterServerError}
       onUsernameChange={setUsername}
