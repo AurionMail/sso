@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react"
 import { useTranslations } from "next-intl"
 import { hashPassword, loadOpaque, postJson } from "@/lib/client/auth"
-import { createRecoveryBundle } from "@/lib/client/recovery"
 import { RecoveryWordsStep } from "@/components/RecoveryWordsStep"
 import { CheckBadgeIcon, KeyIcon, Spinner } from "@/components/icons"
 import {
@@ -15,6 +14,7 @@ import {
   labelCls,
   primaryBtnCls,
 } from "@/components/ui"
+import { createRecoveryBundle } from "@/lib/client/recovery/recovery"
 
 type Props = {
   apiUrl: string
@@ -135,7 +135,7 @@ export function RegisterForm({
         password: hashed,
       })
 
-      const recoveryBundle = await createRecoveryBundle(hashed)
+      const recoveryBundle = await createRecoveryBundle(newPassword)
 
       const res = await postJson("/api/register", {
         username: cleanUsername,

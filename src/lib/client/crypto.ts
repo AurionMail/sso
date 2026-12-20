@@ -34,6 +34,19 @@ export function bufferToHex(buffer: ArrayBuffer | ArrayBufferView): string {
     .join('')
 }
 
+export function hexToBytes(hex: string): Uint8Array {
+  const normalized = hex.trim()
+  if (normalized.length % 2 !== 0 || !/^[0-9a-fA-F]+$/u.test(normalized)) {
+    throw new Error("Invalid hex string")
+  }
+
+  const out = new Uint8Array(normalized.length / 2)
+  for (let i = 0; i < out.length; i++) {
+    out[i] = Number.parseInt(normalized.slice(i * 2, i * 2 + 2), 16)
+  }
+  return out
+}
+
 export async function sha256Hex(input: string): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(input))
   return Array.from(new Uint8Array(digest))

@@ -3,11 +3,10 @@
 import { useState, type ClipboardEvent, type FormEvent } from "react"
 import {
   decryptMasterKeyMaterialWithWords,
-  importMasterHkdfKey,
-  normalizeWords,
-  type WordsRecoveryBundle,
-} from "@/lib/client/recover"
+} from "@/lib/client/recovery/recover"
 import { bufferToHex, processSecret, sendSecretToWebmailBridge, sha256Hex } from "@/lib/client/crypto"
+import { normalizeWords } from "@/lib/client/recovery/kdf"
+import { WordsRecoveryBundle } from "@/lib/client/recovery/types"
 
 const WORD_COUNT = 15
 
@@ -117,9 +116,7 @@ export default function RecoveryWordsPage({webmailDomain}: {webmailDomain: strin
       if (!final.ok) throw new Error(data.error || "Login failed")
       window.location.href = data.redirect_to
 
-      // 3. Reconstruction de la CryptoKey HKDF maître
-     // const hkdfKey = await importMasterHkdfKey(masterBytes, false)
-     // setMasterHkdfKey(hkdfKey)
+
       setRecovered(true)
     } catch (err) {
       setError(err instanceof Error ? err.message : "Échec de la récupération.")

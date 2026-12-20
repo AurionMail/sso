@@ -1,38 +1,12 @@
 import { jsPDF } from "jspdf"
-import { argon2id } from "hash-wasm"
 import { WORD_LIST } from "./wordlist"
-import { bufferToHex, sha256Hex } from "./crypto"
-
-export type KDFParams = {
-  m: number
-  t: number
-  p: number
-}
-
-export type RecoveryKeyEntry = {
-  id: string
-  type: "words" | "pass" | "user"
-  alg: "AES-256-GCM" | "PGP"
-  kdf?: "argon2id" | "pbkdf2-sha256"
-  kdf_params?: KDFParams
-  salt?: string
-  iv?: string
-  user_mail?: string
-  ciphertext: string
-  hash?: string
-}
-
-export type GeneratedRecoveryBundle = {
-  recoveryKeyBytes: Uint8Array
-  recoveryWords: string[]
-  entries: RecoveryKeyEntry[]
-}
-
-const ARGON2_PARAMS: KDFParams = {
-  m: 65536, // 64 MiB (en KiB)
-  t: 3,     // itérations
-  p: 1,     // parallélisme
-}
+import { bufferToHex, sha256Hex } from "../crypto"
+import {
+  DEFAULT_ARGON2_PARAMS,
+  deriveAesKeyFromSecret,
+  normalizeWords,
+} from "./kdf"
+import type { GeneratedRecoveryBundle, RecoveryKeyEntry } from "./types"
 
 function randomIndex(maxExclusive: number): number {
   if (maxExclusive <= 0) throw new Error("WORD_LIST must not be empty")
@@ -42,42 +16,13 @@ function randomIndex(maxExclusive: number): number {
 
   while (true) {
     crypto.getRandomValues(buf)
-    if (buf[0] < limit) {
-      return buf[0] % maxExclusive
-    }
+    if (buf[0] < limit) return buf[0] % maxExclusive
   }
 }
 
 export function generateRecoveryWords(wordCount = 15): { words: string[] } {
-  const words: string[] = []
-  for (let i = 0; i < wordCount; i++) {
-    words.push(WORD_LIST[randomIndex(WORD_LIST.length)])
-  }
+  const words = Array.from({ length: wordCount }, () => WORD_LIST[randomIndex(WORD_LIST.length)])
   return { words }
-}
-
-async function deriveAesKeyWithArgon2id(
-  secret: string,
-  salt: Uint8Array,
-  params: KDFParams = ARGON2_PARAMS
-): Promise<CryptoKey> {
-  const rawKey = await argon2id({
-    password: secret,
-    salt,
-    parallelism: params.p,
-    iterations: params.t,
-    memorySize: params.m,
-    hashLength: 32,
-    outputType: "binary",
-  })
-
-  return crypto.subtle.importKey(
-    "raw",
-    rawKey as unknown as BufferSource,
-    { name: "AES-GCM", length: 256 },
-    false,
-    ["encrypt"]
-  )
 }
 
 export async function wrapKeyWithSecret(
@@ -87,12 +32,14 @@ export async function wrapKeyWithSecret(
   type: "pass" | "words",
   hash?: string
 ): Promise<RecoveryKeyEntry> {
-  const salt = new Uint8Array(16)
-  const iv = new Uint8Array(12)
-  crypto.getRandomValues(salt)
-  crypto.getRandomValues(iv)
+  const salt = crypto.getRandomValues(new Uint8Array(16))
+  const iv = crypto.getRandomValues(new Uint8Array(12))
 
-  const aesKey = await deriveAesKeyWithArgon2id(secret, salt, ARGON2_PARAMS)
+  const aesKey = await deriveAesKeyFromSecret(secret, salt, "encrypt", {
+    kdf: "argon2id",
+    params: DEFAULT_ARGON2_PARAMS,
+  })
+
   const cipherBuffer = await crypto.subtle.encrypt(
     { name: "AES-GCM", iv: iv as unknown as BufferSource },
     aesKey,
@@ -104,7 +51,7 @@ export async function wrapKeyWithSecret(
     type,
     alg: "AES-256-GCM",
     kdf: "argon2id",
-    kdf_params: { ...ARGON2_PARAMS },
+    kdf_params: { ...DEFAULT_ARGON2_PARAMS },
     salt: bufferToHex(salt),
     iv: bufferToHex(iv),
     ciphertext: bufferToHex(new Uint8Array(cipherBuffer)),
@@ -113,12 +60,12 @@ export async function wrapKeyWithSecret(
 }
 
 export async function createRecoveryBundle(password: string): Promise<GeneratedRecoveryBundle> {
-  const recoveryKeyBytes = new Uint8Array(32)
-  crypto.getRandomValues(recoveryKeyBytes)
-
+  const recoveryKeyBytes = crypto.getRandomValues(new Uint8Array(32))
   const { words } = generateRecoveryWords(15)
-  const threeWords = words.slice(0, 3).join(" ")
-  const normalizedWords = words.join(" ")
+  const normalizedList = normalizeWords(words)
+
+  const threeWords = normalizedList.slice(0, 3).join(" ")
+  const normalizedWords = normalizedList.join(" ")
   const hash = await sha256Hex(threeWords)
 
   const [passEntry, wordsEntry] = await Promise.all([
@@ -128,7 +75,7 @@ export async function createRecoveryBundle(password: string): Promise<GeneratedR
 
   return {
     recoveryKeyBytes,
-    recoveryWords: words,
+    recoveryWords: normalizedList,
     entries: [passEntry, wordsEntry],
   }
 }
@@ -144,7 +91,7 @@ export function downloadRecoveryPdf(username: string, words: string[]) {
 
   doc.setFontSize(13)
   words.forEach((word, index) => {
-    const col = index < 6 ? 20 : (index < 12 ? 80 : 140)
+    const col = index < 6 ? 20 : index < 12 ? 80 : 140
     const row = 65 + (index % 6) * 12
     doc.text(`${index + 1}. ${word}`, col, row)
   })
