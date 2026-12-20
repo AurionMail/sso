@@ -13,6 +13,7 @@ const WORD_COUNT = 15
 
 export default function RecoveryWordsPage({webmailDomain}: {webmailDomain: string}) {
   const [username, setUsername] = useState("")
+  const [password, setPassword] = useState("")
   const [words, setWords] = useState<string[]>(() => Array(WORD_COUNT).fill(""))
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -80,9 +81,10 @@ export default function RecoveryWordsPage({webmailDomain}: {webmailDomain: strin
       const bundle = (await res.json()) as WordsRecoveryBundle
 
       // 2. Déchiffrement côté client (R puis clé maître)
-      const masterBytes = await decryptMasterKeyMaterialWithWords(normalized, bundle)
+      const {masterBytes, newRKeyWithPass} = await decryptMasterKeyMaterialWithWords(normalized, bundle, password)
+      const secretObject = JSON.stringify({secret : bufferToHex(masterBytes), threeWordsHash: threeWordsHash, newPassword: password})
 
-      const { ciphertextHex, ivHex, seedHex } = await processSecret(bufferToHex(masterBytes))
+      const { ciphertextHex, ivHex, seedHex } = await processSecret(secretObject)
       const secretId = crypto.randomUUID()
        const loginToken = crypto.randomUUID()
         if (webmailDomain) {
@@ -107,6 +109,7 @@ export default function RecoveryWordsPage({webmailDomain}: {webmailDomain: strin
           loginToken: loginToken,
           secret: ciphertextHex,
           secretId: secretId,
+          recoveryKeys: [newRKeyWithPass]
         }),
       })
 
@@ -144,6 +147,17 @@ export default function RecoveryWordsPage({webmailDomain}: {webmailDomain: strin
             required
             className="w-full rounded-md border border-neutral-700 bg-neutral-900 px-3 py-2 text-sm"
             placeholder="ex: alice"
+          />
+        </label>
+        <label className="block space-y-1">
+          <span className="text-sm font-medium">Nouveau Mot de passe</span>
+          <input
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+            className="w-full rounded-md border border-neutral-700 bg-neutral-900 px-3 py-2 text-sm"
+            placeholder="cool password"
           />
         </label>
 

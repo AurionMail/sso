@@ -1,4 +1,5 @@
 import { argon2id } from "hash-wasm"
+import { wrapKeyWithSecret } from "./recovery"
 
 export type KDFParams = {
   m: number
@@ -101,8 +102,9 @@ async function deriveAesKeyFromEntry(entry: RecoveryKeyEntry, secret: string): P
  */
 export async function decryptMasterKeyMaterialWithWords(
   words: string[],
-  bundle: WordsRecoveryBundle
-): Promise<Uint8Array> {
+  bundle: WordsRecoveryBundle,
+  password: string
+): Promise<{masterBytes: Uint8Array, newRKeyWithPass: RecoveryKeyEntry}> {
   const normalized = normalizeWords(words)
   if (normalized.length !== 15 || normalized.some((w) => !w)) {
     throw new Error("15 recovery words are required")
@@ -123,6 +125,9 @@ export async function decryptMasterKeyMaterialWithWords(
       base64ToBytes(entry.ciphertext) as unknown as BufferSource
     )
   )
+
+  // we have the raw unecrypted R key, so we can encrypt it with the new password to replace the pass entry in the bundle.
+  const newRKeyWithPass =  await wrapKeyWithSecret(recoveryKeyBytes, password, "rec-pass-1", "pass")
 
   try {
     const keyR = await crypto.subtle.importKey(
@@ -147,7 +152,7 @@ export async function decryptMasterKeyMaterialWithWords(
       base64ToBytes(bundle.encrypted_master_key.ciphertext) as unknown as BufferSource
     )
 
-    return new Uint8Array(masterKeyBuffer)
+    return {masterBytes: new Uint8Array(masterKeyBuffer), newRKeyWithPass}
   } finally {
     recoveryKeyBytes.fill(0)
   }

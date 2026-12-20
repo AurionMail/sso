@@ -80,7 +80,7 @@ async function deriveAesKeyWithArgon2id(
   )
 }
 
-async function wrapKeyWithSecret(
+export async function wrapKeyWithSecret(
   keyToWrap: Uint8Array,
   secret: string,
   id: string,

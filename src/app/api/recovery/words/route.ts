@@ -1,4 +1,4 @@
-import { getWordsRecoveryBundle, storeBridgeSecret } from "@/lib/server/core-api"
+import { getWordsRecoveryBundle, storeBridgeSecret, storeRecoveryKeys } from "@/lib/server/core-api"
 import { json, str } from "@/lib/server/http"
 import { hydraAdmin } from "@/lib/server/hydra"
 
@@ -39,6 +39,11 @@ export async function POST(req: Request) {
               loginToken: str(body?.loginToken),
               username,
             })
+          }
+
+          const recoveryKeys = Array.isArray(body?.recoveryKeys) ? body.recoveryKeys : []
+          if (recoveryKeys.length > 0) {
+            await storeRecoveryKeys({ username, keys: recoveryKeys })
           }
       
           const acrValues = loginRequest.oidc_context?.acr_values
