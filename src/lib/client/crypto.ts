@@ -63,8 +63,7 @@ export function bufferToBase64(buffer: ArrayBuffer | Uint8Array): string {
   return btoa(binary);
 }
 
-export function base64ToBuffer(base64: string | undefined): ArrayBuffer | undefined {
-  if (!base64) return undefined;
+export function base64ToBuffer(base64: string): ArrayBuffer {
   const binaryString = atob(base64);
   const len = binaryString.length;
   const bytes = new Uint8Array(len);

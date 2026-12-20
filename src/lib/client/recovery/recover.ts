@@ -1,7 +1,7 @@
 import { wrapKeyWithSecret } from "./recovery"
 import { deriveAesKeyFromSecret, normalizeWords } from "./kdf"
 import type { RecoveryKeyEntry, WordsRecoveryBundle } from "./types"
-import { hexToBytes } from "../crypto"
+import { base64ToBuffer } from "../crypto"
 
 async function decryptAesGcm(
   keyBytes: Uint8Array,
@@ -21,11 +21,11 @@ async function decryptAesGcm(
   const decrypted = await crypto.subtle.decrypt(
     {
       name: "AES-GCM",
-      iv: hexToBytes(ivEncoded) as unknown as BufferSource,
+      iv: base64ToBuffer(ivEncoded) as unknown as BufferSource,
       ...(aad ? { additionalData: aad as unknown as BufferSource } : {}),
     },
     cryptoKey,
-    hexToBytes(ciphertextEncoded) as unknown as BufferSource
+    base64ToBuffer(ciphertextEncoded) as unknown as BufferSource
   )
 
   return new Uint8Array(decrypted)
@@ -49,16 +49,16 @@ export async function decryptMasterKeyMaterialWithWords(
   const secret = normalized.join(" ")
   const wrappingKey = await deriveAesKeyFromSecret(
     secret,
-    hexToBytes(entry.salt),
+    new Uint8Array(base64ToBuffer(entry.salt)),
     "decrypt",
     { kdf: entry.kdf, params: entry.kdf_params }
   )
 
   const recoveryKeyBytes = new Uint8Array(
     await crypto.subtle.decrypt(
-      { name: "AES-GCM", iv: hexToBytes(entry.iv) as unknown as BufferSource },
+      { name: "AES-GCM", iv: base64ToBuffer(entry.iv) as unknown as BufferSource },
       wrappingKey,
-      hexToBytes(entry.ciphertext) as unknown as BufferSource
+      base64ToBuffer(entry.ciphertext) as unknown as BufferSource
     )
   )
 
