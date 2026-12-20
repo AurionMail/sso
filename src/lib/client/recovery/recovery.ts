@@ -1,6 +1,6 @@
 import { jsPDF } from "jspdf"
 import { WORD_LIST } from "./wordlist"
-import { bufferToHex, sha256Hex } from "../crypto"
+import { bufferToBase64, sha256Hex } from "../crypto"
 import {
   DEFAULT_ARGON2_PARAMS,
   deriveAesKeyFromSecret,
@@ -52,9 +52,9 @@ export async function wrapKeyWithSecret(
     alg: "AES-256-GCM",
     kdf: "argon2id",
     kdf_params: { ...DEFAULT_ARGON2_PARAMS },
-    salt: bufferToHex(salt),
-    iv: bufferToHex(iv),
-    ciphertext: bufferToHex(new Uint8Array(cipherBuffer)),
+    salt: bufferToBase64(salt),
+    iv: bufferToBase64(iv),
+    ciphertext: bufferToBase64(new Uint8Array(cipherBuffer)),
     hash,
   }
 }

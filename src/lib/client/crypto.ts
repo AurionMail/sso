@@ -54,6 +54,26 @@ export async function sha256Hex(input: string): Promise<string> {
     .join("")
 }
 
+export function bufferToBase64(buffer: ArrayBuffer | Uint8Array): string {
+  const bytes = buffer instanceof Uint8Array ? buffer : new Uint8Array(buffer);
+  let binary = '';
+  for (let i = 0; i < bytes.byteLength; i++) {
+    binary += String.fromCharCode(bytes[i]);
+  }
+  return btoa(binary);
+}
+
+export function base64ToBuffer(base64: string | undefined): ArrayBuffer | undefined {
+  if (!base64) return undefined;
+  const binaryString = atob(base64);
+  const len = binaryString.length;
+  const bytes = new Uint8Array(len);
+  for (let i = 0; i < len; i++) {
+    bytes[i] = binaryString.charCodeAt(i);
+  }
+  return bytes.buffer;
+}
+
 export async function processSecret(secretValue: string) {
   const seed = window.crypto.getRandomValues(new Uint8Array(32))
   const iv = window.crypto.getRandomValues(new Uint8Array(12))
