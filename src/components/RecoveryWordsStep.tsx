@@ -1,10 +1,10 @@
 "use client"
 
 import { useState } from "react"
-import { downloadRecoveryPdf } from "@/lib/client/recovery"
 import { primaryBtnCls } from "@/components/ui"
 import { CheckCircleIcon } from "./icons"
 import { useTranslations } from "next-intl"
+import { downloadRecoveryPdf } from "@/lib/client/recovery/recovery"
 
 type Props = {
   username: string
