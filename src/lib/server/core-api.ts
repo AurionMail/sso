@@ -222,3 +222,142 @@ export async function getWordsRecoveryBundle(params: {
     throw err
   }
 }
+export type Argon2ParamsPayload = {
+  memoryCost: number
+  timeCost: number
+  parallelism: number
+}
+
+export type WebAuthnDataPayload = {
+  credentialId: string
+  encryptedPassphrase: string
+  iv: string
+}
+
+export type KeyCapabilitiesPayload = {
+  canSign: boolean
+  canEncrypt: boolean
+}
+
+export type PGPKeyPayload = {
+  id: string
+  email: string
+  accountId?: string | undefined
+  publicKey: string
+  encryptedPrivateKey: string
+  salt: string
+  iv: string
+  kdfIterations: number
+  webauthn?: WebAuthnDataPayload
+  issuer: string
+  subject: string
+  serialNumber: string
+  notBefore: string
+  notAfter?: string | undefined
+  fingerprint: string
+  algorithm: string
+  capabilities: KeyCapabilitiesPayload
+  default?: boolean
+  main?: boolean
+  recovery?: boolean
+  recoverable?: boolean
+  aesSalt?: string
+  argon2Params?: Argon2ParamsPayload | undefined
+  serverSide?: boolean
+}
+
+export type TrustedUserRecoveryBundle = {
+  status: "ready"
+  format: string
+  version: number
+  recovery_key: RecoveryKeyEntryPayload
+  encrypted_master_key: EncryptedMasterKeyPayload
+  vault_keys: PGPKeyPayload[]
+}
+
+export type TrustedUserRecoveryWaiting = {
+  status: "waiting_period"
+  message?: string
+  retry_after_seconds: number
+  available_at: string
+}
+
+export type TrustedUserRecoveryResult =
+  | { kind: "ready"; bundle: TrustedUserRecoveryBundle }
+  | { kind: "waiting"; waiting: TrustedUserRecoveryWaiting; httpStatus: 202 | 425 }
+  | { kind: "not_found" }
+
+export class RecoveryApiError extends Error {
+  readonly status: number
+  readonly body?: string
+
+  constructor(status: number, message: string, body?: string) {
+    super(message)
+    this.name = "RecoveryApiError"
+    this.status = status
+    this.body = body
+  }
+}
+
+export async function getContactRecoveryBundle(params: {
+  username: string
+  trusted_user: string
+}): Promise<TrustedUserRecoveryResult> {
+  const payload = {
+    username: params.username,
+    trusted_user_mail: params.trusted_user,
+  }
+
+  let res: Response
+  try {
+    res = await fetch(url("/api/internal/recovery-vault/trusted-user"), {
+      method: "POST",
+      headers: internalHeaders(),
+      body: JSON.stringify(payload),
+      cache: "no-store",
+    })
+  } catch (err) {
+    console.error("[CoreAPI] Network error fetching trusted-user recovery bundle:", err)
+    throw err
+  }
+
+  if (res.status === 404 || res.status === 400) {
+    return { kind: "not_found" }
+  }
+
+  if (res.status === 202 || res.status === 425) {
+    const waiting = (await res.json()) as TrustedUserRecoveryWaiting
+    return {
+      kind: "waiting",
+      waiting: {
+        ...waiting,
+        status: "waiting_period",
+      },
+      httpStatus: res.status,
+    }
+  }
+
+  if (!res.ok) {
+    const rawBody = await res.text().catch(() => "")
+    const err = new RecoveryApiError(
+      res.status,
+      `Error fetching trusted-user recovery bundle: ${res.status} ${res.statusText}`,
+      rawBody || undefined,
+    )
+    console.error("[CoreAPI]", err.message, rawBody)
+    throw err
+  }
+
+  const data = (await res.json()) as Omit<TrustedUserRecoveryBundle, "status" | "vault_keys"> & {
+    vault_keys?: PGPKeyPayload[] | null
+  }
+
+  return {
+    kind: "ready",
+    bundle: {
+      ...data,
+      status: "ready",
+      vault_keys: data.vault_keys ?? [],
+    },
+  }
+}
