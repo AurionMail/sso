@@ -1,12 +1,12 @@
 "use client"
 
 import { useState, type ClipboardEvent, type FormEvent } from "react"
-import {
-  decryptMasterKeyMaterialWithWords,
-} from "@/lib/client/recovery/recover"
+import { decryptMasterKeyMaterialWithWords } from "@/lib/client/recovery/recover"
 import { bufferToHex, processSecret, sendSecretToWebmailBridge, sha256Hex } from "@/lib/client/crypto"
 import { normalizeWords } from "@/lib/client/recovery/kdf"
 import { WordsRecoveryBundle } from "@/lib/client/recovery/types"
+import { Card, CardHeader, ErrorAlert, labelCls, inputCls, primaryBtnCls } from "@/components/ui"
+import { LockIcon, Spinner } from "@/components/icons"
 
 const WORD_COUNT = 15
 
@@ -85,16 +85,14 @@ export default function RecoveryWordsPage({webmailDomain}: {webmailDomain: strin
 
       const { ciphertextHex, ivHex, seedHex } = await processSecret(secretObject)
       const secretId = crypto.randomUUID()
-       const loginToken = crypto.randomUUID()
-        if (webmailDomain) {
-              await sendSecretToWebmailBridge(webmailDomain, secretId, seedHex, ivHex, loginToken, 'true')
-        }
+      const loginToken = crypto.randomUUID()
 
-      // send cipher text to webmail with secret ID, to allow redirecting. Before, 
-      // get the login challenge from local storage
-      const {challenge, date} = JSON.parse(localStorage.getItem("login_challenge") || "{}")
-      // if date is older than 30 minutes, ignore it
-      if (!challenge || !date || (new Date().getTime() - new Date(date).getTime()) > 30 * 60 * 1000) {
+      if (webmailDomain) {
+        await sendSecretToWebmailBridge(webmailDomain, secretId, seedHex, ivHex, loginToken, "true")
+      }
+
+      const { challenge, date } = JSON.parse(localStorage.getItem("login_challenge") || "{}")
+      if (!challenge || !date || new Date().getTime() - new Date(date).getTime() > 30 * 60 * 1000) {
         throw new Error("Expired login challenge.")
       }
 
@@ -104,11 +102,11 @@ export default function RecoveryWordsPage({webmailDomain}: {webmailDomain: strin
         body: JSON.stringify({
           username: cleanUsername,
           hash: threeWordsHash,
-          challenge: challenge,
-          loginToken: loginToken,
+          challenge,
+          loginToken,
           secret: ciphertextHex,
-          secretId: secretId,
-          recoveryKeys: [newRKeyWithPass]
+          secretId,
+          recoveryKeys: [newRKeyWithPass],
         }),
       })
 
@@ -126,69 +124,105 @@ export default function RecoveryWordsPage({webmailDomain}: {webmailDomain: strin
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-2xl flex-col justify-center gap-6 p-6">
-      <div className="space-y-1">
-        <h1 className="text-2xl font-semibold">Récupération par 15 mots</h1>
-        <p className="text-sm text-neutral-500">
-          Les 3 premiers mots sont vérifiés côté serveur ; le déchiffrement est local.
-        </p>
-      </div>
+    <main className="mx-auto flex min-h-screen max-w-2xl flex-col justify-center p-4 sm:p-6">
+      <Card>
+        <CardHeader
+          icon={<LockIcon className="h-8 w-8" />}
+          title="Récupération par 15 mots"
+          subtitle="Les 3 premiers mots sont vérifiés côté serveur ; le déchiffrement est local."
+          titleId="recovery-words-title"
+        />
 
-      <form onSubmit={handleSubmit} className="space-y-5">
-        <label className="block space-y-1">
-          <span className="text-sm font-medium">Identifiant (username)</span>
-          <input
-            type="text"
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
-            required
-            className="w-full rounded-md border border-neutral-700 bg-neutral-900 px-3 py-2 text-sm"
-            placeholder="ex: alice"
-          />
-        </label>
-        <label className="block space-y-1">
-          <span className="text-sm font-medium">Nouveau Mot de passe</span>
-          <input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            className="w-full rounded-md border border-neutral-700 bg-neutral-900 px-3 py-2 text-sm"
-            placeholder="cool password"
-          />
-        </label>
+        <div className="px-6 pb-6 sm:px-8 sm:pb-8">
+          <ErrorAlert message={error ?? ""} />
 
-        <div className="grid grid-cols-3 gap-3">
-          {words.map((word, index) => (
-            <label key={index} className="flex items-center gap-2 rounded-md border border-neutral-800 bg-neutral-900 px-2.5 py-1.5">
-              <span className="w-5 text-xs text-neutral-500">{index + 1}.</span>
-              <input
-                type="text"
-                value={word}
-                onChange={(e) => handleWordChange(index, e.target.value)}
-                onPaste={(e) => handlePaste(e, index)}
-                autoComplete="off"
-                spellCheck={false}
-                className="w-full bg-transparent text-sm outline-none"
-              />
-            </label>
-          ))}
+          <form onSubmit={handleSubmit} className="space-y-5">
+            <fieldset className="space-y-4">
+              <div className="space-y-1.5">
+                <label htmlFor="username" className={labelCls}>
+                  Identifiant (username)
+                </label>
+                <input
+                  id="username"
+                  type="text"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  required
+                  disabled={loading}
+                  autoComplete="username"
+                  className={inputCls}
+                  placeholder="ex: alice"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label htmlFor="password" className={labelCls}>
+                  Nouveau mot de passe
+                </label>
+                <input
+                  id="password"
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  disabled={loading}
+                  autoComplete="new-password"
+                  className={inputCls}
+                  placeholder="••••••••••••"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className={labelCls}>Mots de récupération</span>
+                  
+                </div>
+
+                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+                  {words.map((word, index) => (
+                    <label
+                      key={index}
+                      className="flex items-center gap-2 rounded-md border border-border/60 bg-muted/40  px-2.5 py-1.5 text-neutral-900 transition-colors focus-within:border-neutral-900 focus-within:ring-1 focus-within:ring-neutral-900 dark:border-neutral-700 dark:bg-neutral-900/70 dark:text-neutral-100 dark:focus-within:border-neutral-300 dark:focus-within:ring-neutral-300"
+                    >
+                      <span className="w-5 shrink-0 select-none text-xs font-medium text-neutral-500 dark:text-neutral-400">
+                        {index + 1}.
+                      </span>
+                      <input
+                        type="text"
+                        value={word}
+                        onChange={(e) => handleWordChange(index, e.target.value)}
+                        onPaste={(e) => handlePaste(e, index)}
+                        disabled={loading}
+                        autoComplete="off"
+                        spellCheck={false}
+                        aria-label={`Mot de récupération ${index + 1}`}
+                        className="w-full bg-transparent text-sm outline-none placeholder:text-neutral-400 dark:placeholder:text-neutral-600 text-foreground"
+                      />
+                    </label>
+                  ))}
+                </div>
+              </div>
+            </fieldset>
+
+            {recovered && (
+              <p className="rounded-md border border-emerald-600/30 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-700 dark:text-emerald-300">
+                Clé maître récupérée, redirection en cours...
+              </p>
+            )}
+
+            <div className="pt-1">
+              <button type="submit" disabled={loading} className={primaryBtnCls}>
+                <div className="flex items-center justify-center gap-2">
+                  {loading && <Spinner className="h-4 w-4" />}
+                  <span>
+                    {loading ? "Vérification et déchiffrement..." : "Récupérer le compte"}
+                  </span>
+                </div>
+              </button>
+            </div>
+          </form>
         </div>
-
-        {error && (
-          <p className="rounded-md border border-red-800 bg-red-950/60 px-3 py-2 text-sm text-red-300">
-            {error}
-          </p>
-        )}
-
-        <button
-          type="submit"
-          disabled={loading}
-          className="rounded-md bg-white px-4 py-2 text-sm font-medium text-black disabled:opacity-50"
-        >
-          {loading ? "Vérification et déchiffrement..." : "Récupérer la clé maître"}
-        </button>
-      </form>
+      </Card>
     </main>
   )
 }
