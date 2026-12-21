@@ -20,7 +20,24 @@
     "download": "Télécharger le PDF de récupération",
     "downloaded": "PDF téléchargé (vérifiez votre disque)",
     "confirm": "J'ai sauvegardé les mots de récupération",
-    "continue": "Se connecter à mon compte"
+    "continue": "Se connecter à mon compte",
+     "main" : {
+      "title": "Récupération de compte",
+    "subtitle": "Choisissez une méthode pour récupérer votre compte.",
+    "recoveryWithWordsTitle": "Récupérer avec les mots de récupération",
+    "recoveryWithWords": "Récupérer avec les mots de récupération que vous avez sauvegardés lors de la création de votre compte.",
+    "recoveryWithContact": "Récupérer avec un contact de confiance"
+    },
+    "words": {
+      "title": "Récupération de compte",
+      "subtitle": "Entrez votre nom d'utilisateur, votre nouveau mot de passe et les 15 mots de récupération que vous avez sauvegardés lors de la création de votre compte.",
+      "username": "Nom d'utilisateur",
+      "password": "Nouveau mot de passe",
+      "recoveryWords": "Mots de récupération",
+      "recoverySuccess": "Clé récupérée, redirection en cours...",
+      "verifyingAndDecrypting": "Vérification et déchiffrement en cours...",
+      "recoverAccount": "Récupérer le compte"
+    }
   },
   "logout": {
     "title": "Déconnexion SSO",

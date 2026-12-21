@@ -35,22 +35,22 @@ export function Card({ children }: { children: ReactNode }) {
 }
 
 export function CardHeader({
-  icon,
   tone = "primary",
   title,
   subtitle,
   titleId,
+  spin = false,
 }: {
-  icon: ReactNode
   tone?: keyof typeof tones
   title: string
   subtitle?: string
   titleId?: string
+  spin?: boolean
 }) {
   return (
     <div className="px-8 pt-10 pb-6 text-center">
       <div
-        className={`inline-flex items-center justify-center mb-5  rounded-2xl`}
+        className={'inline-flex items-center justify-center mb-5  rounded-2xl ' + (spin ? "animate-spin" : "")}
       >
         <BrandLogoIcon className="w-20 h-20 dark:hidden" />
         <BrandLogoIconDark className="w-20 h-20 hidden dark:block" />

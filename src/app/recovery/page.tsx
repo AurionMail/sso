@@ -1,15 +1,16 @@
 import Link from "next/link"
 import { Card, CardHeader } from "@/components/ui"
 import { LockIcon } from "@/components/icons"
+import { useTranslations } from "next-intl"
 
 export default function RecoveryPage() {
+  const t = useTranslations("recovery.main")
   return (
     <main className="mx-auto flex min-h-screen max-w-2xl flex-col justify-center p-4 sm:p-6">
       <Card>
         <CardHeader
-          icon={<LockIcon className="h-8 w-8" />}
-          title="Récupération du compte"
-          subtitle="Choisissez une méthode pour reconstruire votre clé maître HKDF."
+          title={t("title")}
+          subtitle={t("subtitle")}
           titleId="recovery-title"
         />
 
@@ -21,10 +22,10 @@ export default function RecoveryPage() {
             >
               <div className="space-y-1">
                 <div className="font-medium text-foreground">
-                  Récupération avec mots
+                  {t("recoveryWithWordsTitle")}
                 </div>
                 <p className="text-sm text-neutral-600 dark:text-neutral-400">
-                  Saisissez vos 15 mots de récupération pour déverrouiller la clé.
+                  {t("recoveryWithWords")}
                 </p>
               </div>
               <span
@@ -41,7 +42,7 @@ export default function RecoveryPage() {
             >
               <div className="space-y-1">
                 <div className="font-medium text-neutral-600 dark:text-neutral-400">
-                  Récupération par contact de confiance
+                  {t("recoveryWithContact")}
                 </div>
                 <p className="text-sm text-neutral-500 dark:text-neutral-500">
                   Bientôt disponible

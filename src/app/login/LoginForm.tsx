@@ -134,10 +134,10 @@ export function LoginForm({ challenge, hint = "", webmailDomain, initialError = 
   return (
     <Card>
       <CardHeader
-        icon={<LockIcon className="w-8 h-8" />}
         title={t("title")}
         subtitle={t("subtitle")}
         titleId="login-title"
+        spin={loading}
       />
 
       <div className="px-8 pb-8">

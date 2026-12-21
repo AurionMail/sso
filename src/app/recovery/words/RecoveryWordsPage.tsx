@@ -7,10 +7,12 @@ import { normalizeWords } from "@/lib/client/recovery/kdf"
 import { WordsRecoveryBundle } from "@/lib/client/recovery/types"
 import { Card, CardHeader, ErrorAlert, labelCls, inputCls, primaryBtnCls } from "@/components/ui"
 import { LockIcon, Spinner } from "@/components/icons"
+import { useTranslations } from "next-intl"
 
 const WORD_COUNT = 15
 
 export default function RecoveryWordsPage({webmailDomain}: {webmailDomain: string}) {
+  const t = useTranslations("recovery.words")
   const [username, setUsername] = useState("")
   const [password, setPassword] = useState("")
   const [words, setWords] = useState<string[]>(() => Array(WORD_COUNT).fill(""))
@@ -127,10 +129,10 @@ export default function RecoveryWordsPage({webmailDomain}: {webmailDomain: strin
     <main className="mx-auto flex min-h-screen max-w-2xl flex-col justify-center p-4 sm:p-6">
       <Card>
         <CardHeader
-          icon={<LockIcon className="h-8 w-8" />}
-          title="Récupération par 15 mots"
-          subtitle="Les 3 premiers mots sont vérifiés côté serveur ; le déchiffrement est local."
+          title={t("title")}
+          subtitle={t("subtitle")}
           titleId="recovery-words-title"
+          spin={loading}
         />
 
         <div className="px-6 pb-6 sm:px-8 sm:pb-8">
@@ -140,7 +142,7 @@ export default function RecoveryWordsPage({webmailDomain}: {webmailDomain: strin
             <fieldset className="space-y-4">
               <div className="space-y-1.5">
                 <label htmlFor="username" className={labelCls}>
-                  Identifiant (username)
+                  {t("username")}
                 </label>
                 <input
                   id="username"
@@ -157,7 +159,7 @@ export default function RecoveryWordsPage({webmailDomain}: {webmailDomain: strin
 
               <div className="space-y-1.5">
                 <label htmlFor="password" className={labelCls}>
-                  Nouveau mot de passe
+                  {t("password")}
                 </label>
                 <input
                   id="password"
@@ -174,7 +176,7 @@ export default function RecoveryWordsPage({webmailDomain}: {webmailDomain: strin
 
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className={labelCls}>Mots de récupération</span>
+                  <span className={labelCls}>{t("recoveryWords")}</span>
                   
                 </div>
 
@@ -206,7 +208,7 @@ export default function RecoveryWordsPage({webmailDomain}: {webmailDomain: strin
 
             {recovered && (
               <p className="rounded-md border border-emerald-600/30 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-700 dark:text-emerald-300">
-                Clé maître récupérée, redirection en cours...
+                {t("recoverySuccess")}
               </p>
             )}
 
@@ -215,7 +217,7 @@ export default function RecoveryWordsPage({webmailDomain}: {webmailDomain: strin
                 <div className="flex items-center justify-center gap-2">
                   {loading && <Spinner className="h-4 w-4" />}
                   <span>
-                    {loading ? "Vérification et déchiffrement..." : "Récupérer le compte"}
+                    {loading ? t("verifyingAndDecrypting") : t("recoverAccount")}
                   </span>
                 </div>
               </button>

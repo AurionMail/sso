@@ -16,11 +16,29 @@
     "startRecovery": "Can't access account?"
   },
   "recovery" : {
+    "main" : {
+      "title": "Account Recovery",
+    "subtitle": "Choose a method to recover your account.",
+    "recoveryWithWordsTitle": "Recover with recovery words",
+    "recoveryWithWords": "Recover with the recovery words you saved when you created your account.",
+    "recoveryWithContact": "Recover with trusted contact"
+    },
+    "words": {
+      "title": "Recover with recovery words",
+      "subtitle": "Enter your username, new password and the 15 recovery words you saved when you created your account.",
+      "username": "Username",
+      "password": "New password",
+      "recoveryWords": "Recovery words",
+      "recoverySuccess": "Master key recovered, redirecting...",
+      "verifyingAndDecrypting": "Verifying and decrypting...",
+      "recoverAccount": "Recover account"
+    },
     "note": "Save these recovery words in a safe place. They can be used to recover your account and data if you lose your password. You will only see them once.",
     "download": "Download recovery PDF",
     "downloaded": "PDF downloaded (check your disk)",
     "confirm": "I have saved the recovery words",
     "continue": "Login to your account"
+    
   },
   "logout": {
     "title": "SSO Logout",

@@ -37,7 +37,6 @@ export function SsoClient({ redirectTo = "", coreApiToken = "", webmailDomain = 
   return (
     <Card>
       <CardHeader
-        icon={<LockIcon className="w-8 h-8 animate-pulse" />}
         title={t("title")}
         subtitle={t("subtitle")}
         titleId="login-title"

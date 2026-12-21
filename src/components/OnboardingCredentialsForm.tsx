@@ -123,7 +123,7 @@ export function OnboardingCredentialsForm({
 
   return (
     <Card>
-      <CardHeader icon={<KeyIcon className="w-8 h-8" />} title={t("title")} subtitle={t("subtitle")} />
+      <CardHeader title={t("title")} subtitle={t("subtitle")} spin={loading} />
 
       <div className="px-8 pb-8">
         <ErrorAlert message={error} />
