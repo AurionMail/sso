@@ -299,3 +299,38 @@ export async function getContactRecoveryBundle(params: {
     },
   }
 }
+
+export type RecoveryKeyHashCheckResponse = {
+  exists: boolean
+  type?: RecoveryKeyEntryPayload["type"]
+}
+
+export async function hasRecoveryKeyByHash(params: {
+  username: string
+  hash: string
+}): Promise<RecoveryKeyHashCheckResponse> {
+  try {
+    const res = await fetch(url("/api/internal/recovery-vault/hash"), {
+      method: "POST",
+      headers: internalHeaders(),
+      body: JSON.stringify({
+        username: params.username,
+        hash: params.hash,
+      }),
+      cache: "no-store",
+    })
+
+    if (!res.ok) {
+      throw new Error(`Error checking recovery key hash: ${res.status} ${res.statusText}`)
+    }
+
+    const data = (await res.json()) as { exists?: boolean; type?: RecoveryKeyEntryPayload["type"] }
+    return {
+      exists: Boolean(data.exists),
+      type: data.type,
+    }
+  } catch (err) {
+    console.error("[CoreAPI] Error checking recovery key hash:", err)
+    throw err
+  }
+}

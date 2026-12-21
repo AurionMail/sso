@@ -1,7 +1,7 @@
 import { corsJson, corsPreflight } from "@/lib/server/cors"
 import { json, readJson, str } from "@/lib/server/http"
 import { finishOpaqueLogin } from "@/lib/server/opaque-server"
-import { getCurrentUser, getWordsRecoveryBundle, setOpaque } from "@/lib/server/core-api"
+import { getCurrentUser, getWordsRecoveryBundle, hasRecoveryKeyByHash, setOpaque } from "@/lib/server/core-api"
 
 export const runtime = "nodejs"
 
@@ -19,13 +19,10 @@ export async function POST(req: Request) {
 
   if(threeWordsHash && threeWordsHash.length > 0){
     // we are in recovery mode, we must check if the hash is valid for this user
-    const bundle = await getWordsRecoveryBundle({ username, hash: threeWordsHash })
-        if (!bundle) {
-          return json(
-            { error: "Recovery words verification failed" },
-            404
-          )
-        }
+    const resp = await hasRecoveryKeyByHash({username, hash: threeWordsHash})
+    if (!resp.exists) {
+      return corsJson({ error: "Recovery words verification failed" }, 404)
+    }
   }else{
 
   if (!username || !opaqueSessionId || !opaqueKe3) {
