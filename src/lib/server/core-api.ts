@@ -1,3 +1,5 @@
+import { PGPKeyPayload, TrustedUserRecoveryBundle, TrustedUserRecoveryResult, TrustedUserRecoveryWaiting } from "../client/recovery/types"
+
 const url = (path: string) => `${process.env.CORE_API_URL}${path}`
 const internalHeaders = () => ({
   "Content-Type": "application/json",
@@ -222,70 +224,6 @@ export async function getWordsRecoveryBundle(params: {
     throw err
   }
 }
-export type Argon2ParamsPayload = {
-  memoryCost: number
-  timeCost: number
-  parallelism: number
-}
-
-export type WebAuthnDataPayload = {
-  credentialId: string
-  encryptedPassphrase: string
-  iv: string
-}
-
-export type KeyCapabilitiesPayload = {
-  canSign: boolean
-  canEncrypt: boolean
-}
-
-export type PGPKeyPayload = {
-  id: string
-  email: string
-  accountId?: string | undefined
-  publicKey: string
-  encryptedPrivateKey: string
-  salt: string
-  iv: string
-  kdfIterations: number
-  webauthn?: WebAuthnDataPayload
-  issuer: string
-  subject: string
-  serialNumber: string
-  notBefore: string
-  notAfter?: string | undefined
-  fingerprint: string
-  algorithm: string
-  capabilities: KeyCapabilitiesPayload
-  default?: boolean
-  main?: boolean
-  recovery?: boolean
-  recoverable?: boolean
-  aesSalt?: string
-  argon2Params?: Argon2ParamsPayload | undefined
-  serverSide?: boolean
-}
-
-export type TrustedUserRecoveryBundle = {
-  status: "ready"
-  format: string
-  version: number
-  recovery_key: RecoveryKeyEntryPayload
-  encrypted_master_key: EncryptedMasterKeyPayload
-  vault_keys: PGPKeyPayload[]
-}
-
-export type TrustedUserRecoveryWaiting = {
-  status: "waiting_period"
-  message?: string
-  retry_after_seconds: number
-  available_at: string
-}
-
-export type TrustedUserRecoveryResult =
-  | { kind: "ready"; bundle: TrustedUserRecoveryBundle }
-  | { kind: "waiting"; waiting: TrustedUserRecoveryWaiting; httpStatus: 202 | 425 }
-  | { kind: "not_found" }
 
 export class RecoveryApiError extends Error {
   readonly status: number

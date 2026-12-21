@@ -2,7 +2,8 @@ import { base64ToBuffer, bufferToHex, processSecret, sendSecretToWebmailBridge }
 import { decryptMasterKeyMaterialWithContact } from "@/lib/client/recovery/recover"
 import { decryptMessage, unlockPrivateKey } from "@/lib/client/recovery/pgp"
 import { hashPassword, loadOpaque, postJson } from "@/lib/client/auth"
-import type { TrustedUserRecoveryResult } from "@/lib/server/core-api"
+import { TrustedUserRecoveryResult } from "./types"
+import { pgpKeyPayloadToRecord } from "./mapper"
 
 const CHALLENGE_TTL_MS = 30 * 60 * 1000
 
@@ -72,20 +73,7 @@ export async function executeContactRecovery(params: {
 
   const bundle = bundlePayload.result.bundle
   const key = bundle.vault_keys[0]
-  const convertedKey = {
-    ...key,
-    encryptedPrivateKey: base64ToBuffer(key.encryptedPrivateKey),
-    salt: base64ToBuffer(key.salt),
-    iv: base64ToBuffer(key.iv),
-    aesSalt: key.aesSalt ? base64ToBuffer(key.aesSalt) : undefined,
-    webauthn: key.webauthn
-      ? {
-          credentialId: base64ToBuffer(key.webauthn.credentialId),
-          encryptedPassphrase: base64ToBuffer(key.webauthn.encryptedPassphrase),
-          iv: base64ToBuffer(key.webauthn.iv),
-        }
-      : undefined,
-  }
+  const convertedKey = pgpKeyPayloadToRecord(key)
   const unlockedPgpArmored = await unlockPrivateKey(convertedKey, targetNewPassword)
   const masterKey64 = await decryptMessage(unlockedPgpArmored, bundle.recovery_key.ciphertext)
   const { masterBytes, newRKeyWithPass } = await decryptMasterKeyMaterialWithContact(

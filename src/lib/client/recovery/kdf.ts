@@ -1,7 +1,7 @@
 import { argon2id } from "hash-wasm"
-import type { KDFParams, RecoveryKeyEntry } from "./types"
+import type { KdfParams, RecoveryKeyEntry } from "./types"
 
-export const DEFAULT_ARGON2_PARAMS: KDFParams = {
+export const DEFAULT_ARGON2_PARAMS: KdfParams = {
   m: 65536, // 64 MiB
   t: 3,
   p: 1,
@@ -17,7 +17,7 @@ export async function deriveAesKeyFromSecret(
   usage: KeyUsage,
   options?: {
     kdf?: RecoveryKeyEntry["kdf"]
-    params?: KDFParams
+    params?: KdfParams
   }
 ): Promise<CryptoKey> {
   const kdf = (options?.kdf ?? "argon2id").toLowerCase()

@@ -1,5 +1,6 @@
 import { argon2id } from 'hash-wasm';
 import * as openpgp from 'openpgp';
+import { KeyRecord } from './types';
 const ARGON2_DEFAULTS = {
   memoryCost: 65536, // 64 Mo RAM
   timeCost: 3,       // 3 iterations
@@ -12,8 +13,6 @@ export async function unlockPrivateKey(record: KeyRecord, passphrase: string): P
   console.log('Unlocking private key for record ID:', record.id);
   let masterKey: CryptoKey | undefined;
   let PGPWrappingKey: CryptoKey | undefined;
-  let aesKey: CryptoKey | undefined;
-  let hmacKey: CryptoKey | undefined;
 
   if(record.argon2Params !== undefined) {
     masterKey = (await deriveMasterHkdfKey(passphrase, record.salt, {
@@ -54,45 +53,6 @@ export async function unlockPrivateKey(record: KeyRecord, passphrase: string): P
   }
 
   return openPgpPrivateKey.armor();
-}
-export interface KeyRecord {
-  id: string;
-  email: string;// = emails[0], default email
-  // Every email User ID of the key, lowercased (`email` is the first one).
-  // Records imported before it existed lack it: see keyRecordEmails().
-  emails?: string[];
-  accountId?: string;
-  publicKey: string;
-  encryptedPrivateKey: ArrayBuffer; 
-  salt: ArrayBuffer;                
-  iv: ArrayBuffer;                  
-  kdfIterations: number;//used for legacy PBKDF2 key derivation
-  webauthn?: {
-    credentialId: ArrayBuffer;     
-    encryptedPassphrase: ArrayBuffer; 
-    iv: ArrayBuffer;               
-  };
-  issuer: string;
-  subject: string;
-  serialNumber: string;
-  notBefore: string;
-  fingerprint: string;
-  algorithm: string;
-  capabilities: {
-    canSign: boolean;
-    canEncrypt: boolean;
-  };
-  default?: boolean;
-  main?: boolean;
-  recovery?: boolean;
-  recoverable?: boolean;
-  aesSalt?: ArrayBuffer;
-  argon2Params?: {
-    memoryCost: number; // ex: 65536 (64 MB)
-    timeCost: number;   // ex: 3
-    parallelism: number;// ex: 4
-  };
-  serverSide?: boolean;
 }
 
 async function deriveMasterHkdfKey(
