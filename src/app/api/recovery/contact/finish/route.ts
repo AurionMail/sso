@@ -1,6 +1,6 @@
 import { json, readJson, str } from "@/lib/server/http"
 import { finishOpaqueLogin } from "@/lib/server/opaque-server"
-import { storeBridgeSecret } from "@/lib/server/core-api"
+import { storeBridgeSecret, storeRecoveryKeys } from "@/lib/server/core-api"
 
 
 export const runtime = "nodejs"
@@ -11,6 +11,7 @@ export async function POST(req: Request) {
   const username = str(body?.username).trim()
   const opaqueSessionId = str(body?.opaqueSessionId)
   const opaqueKe3 = str(body?.opaqueKe3)
+  const accessed_user = str(body?.accessed_user).trim()
   if (!username || !opaqueSessionId || !opaqueKe3) {
     return json({ error: "Invalid authentication payload." }, 400)
   }
@@ -28,8 +29,13 @@ export async function POST(req: Request) {
         ttlSeconds: 300,
         id: secretId,
         loginToken: str(body?.loginToken),
-        username,
+        username: accessed_user,
       })
+    }
+
+    const recoveryKeys = Array.isArray(body?.recoveryKeys) ? body.recoveryKeys : []
+    if (recoveryKeys.length > 0) {
+        await storeRecoveryKeys({ username: accessed_user, keys: recoveryKeys })
     }
 
 

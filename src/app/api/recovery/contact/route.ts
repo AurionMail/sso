@@ -34,7 +34,7 @@ export async function POST(req: Request) {
     const { redirect_to } = await hydraAdmin.acceptOAuth2LoginRequest({
       loginChallenge: challenge,
       acceptOAuth2LoginRequest: {
-        subject: username,
+        subject: accessed_user,
         remember: true,
         acr,
       },

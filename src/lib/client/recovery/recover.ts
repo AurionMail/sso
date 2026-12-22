@@ -1,5 +1,5 @@
 import { wrapKeyWithSecret } from "./recovery"
-import { deriveAesKeyFromSecret, normalizeWords } from "./kdf"
+import { deriveAesKeyFromBits, deriveAesKeyFromSecret, normalizeWords } from "./kdf"
 import type { RecoveryKeyEntry, WordsRecoveryBundle } from "./types"
 import { base64ToBuffer } from "../crypto"
 
@@ -77,30 +77,10 @@ export async function decryptMasterKeyMaterialWithWords(
 }
 
 export async function decryptMasterKeyMaterialWithContact(
-  secret: string,
+  recoveryKeyBytes: Uint8Array<ArrayBufferLike>,
   bundle: WordsRecoveryBundle,
   password: string
 ): Promise<{ masterBytes: Uint8Array; newRKeyWithPass: RecoveryKeyEntry }> {
-
-  const entry = bundle.recovery_key
-  if (!entry.salt || !entry.iv || !entry.ciphertext) {
-    throw new Error("Invalid recovery_key envelope")
-  }
-
-  const wrappingKey = await deriveAesKeyFromSecret(
-    secret,
-    new Uint8Array(base64ToBuffer(entry.salt)),
-    "decrypt",
-    { kdf: entry.kdf, params: entry.kdf_params }
-  )
-
-  const recoveryKeyBytes = new Uint8Array(
-    await crypto.subtle.decrypt(
-      { name: "AES-GCM", iv: base64ToBuffer(entry.iv) as unknown as BufferSource },
-      wrappingKey,
-      base64ToBuffer(entry.ciphertext) as unknown as BufferSource
-    )
-  )
 
   try {
     const newRKeyWithPass = await wrapKeyWithSecret(recoveryKeyBytes, password, "rec-pass-1","pass")

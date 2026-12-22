@@ -10,7 +10,6 @@ const ARGON2_DEFAULTS = {
 
 export async function unlockPrivateKey(record: KeyRecord, passphrase: string): Promise<string> {
   // 1. Dérivation de la clé de déballage pour la clé PGP
-  console.log('Unlocking private key for record ID:', record.id);
   let masterKey: CryptoKey | undefined;
   let PGPWrappingKey: CryptoKey | undefined;
 
@@ -25,7 +24,6 @@ export async function unlockPrivateKey(record: KeyRecord, passphrase: string): P
     console.warn('Legacy key derivation needed used for record ID. But it nos supported anymore', record.id);
     throw new Error('Legacy key derivation is not supported anymore');
   }
-
   let rawTextBytes: ArrayBuffer;
   try {
     rawTextBytes = await crypto.subtle.decrypt(
@@ -33,7 +31,8 @@ export async function unlockPrivateKey(record: KeyRecord, passphrase: string): P
       PGPWrappingKey,
       record.encryptedPrivateKey
     );
-  } catch {
+  } catch(err) {
+    console.error('Error decrypting private key:', err);
     throw new Error('Incorrect passphrase');
   }
 
@@ -51,7 +50,6 @@ export async function unlockPrivateKey(record: KeyRecord, passphrase: string): P
       throw new Error(`Failed to decrypt internal OpenPGP packets: ${err.message}`);
     }
   }
-
   return openPgpPrivateKey.armor();
 }
 
@@ -119,9 +117,22 @@ async function deriveSubKey(
       }) as openpgp.PrivateKey;
 }
 
-export async function decryptMessage(message: string, privateKey: string): Promise<string> { 
-    const privateKeyObj = await clearArmoredPrivateKeyToPrivateKey(privateKey);
-    const parsedMessage = await openpgp.readMessage({ armoredMessage: message });
-    const decrypted = await openpgp.decrypt({ message: parsedMessage, decryptionKeys: [privateKeyObj] });
-    return decrypted.data as string;
-} 
+export async function decryptMessage(
+  message: string,
+  privateKey: string
+): Promise<Uint8Array> {
+  const privateKeyObj = await clearArmoredPrivateKeyToPrivateKey(privateKey);
+  const parsedMessage = await openpgp.readMessage({ armoredMessage: message });
+
+  const { data } = await openpgp.decrypt({
+    message: parsedMessage,
+    decryptionKeys: [privateKeyObj],
+    format: 'binary',
+  });
+
+  if (!(data instanceof Uint8Array)) {
+    throw new Error('Expected binary Uint8Array from openpgp.decrypt');
+  }
+
+  return data;
+}

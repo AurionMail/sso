@@ -1,4 +1,4 @@
-import { base64ToBuffer, bufferToHex, processSecret, sendSecretToWebmailBridge } from "@/lib/client/crypto"
+import { bufferToHex, processSecret, sendSecretToWebmailBridge } from "@/lib/client/crypto"
 import { decryptMasterKeyMaterialWithContact } from "@/lib/client/recovery/recover"
 import { decryptMessage, unlockPrivateKey } from "@/lib/client/recovery/pgp"
 import { hashPassword, loadOpaque, postJson } from "@/lib/client/auth"
@@ -75,9 +75,9 @@ export async function executeContactRecovery(params: {
   const key = bundle.vault_keys[0]
   const convertedKey = pgpKeyPayloadToRecord(key)
   const unlockedPgpArmored = await unlockPrivateKey(convertedKey, contactPassword)
-  const masterKey64 = await decryptMessage(unlockedPgpArmored, bundle.recovery_key.ciphertext)
+  const RKeyBytes = await decryptMessage(bundle.recovery_key.ciphertext, unlockedPgpArmored)
   const { masterBytes, newRKeyWithPass } = await decryptMasterKeyMaterialWithContact(
-    masterKey64,
+    RKeyBytes,
     bundle,
     targetNewPassword,
   )

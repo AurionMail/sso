@@ -44,3 +44,18 @@ export async function deriveAesKeyFromSecret(
   }
   throw new Error(`Unsupported KDF: ${options?.kdf}`)
 }
+
+
+export async function deriveAesKeyFromBits(
+  bits: Uint8Array<ArrayBufferLike>,
+  usage: KeyUsage,
+): Promise<CryptoKey> {
+
+    return crypto.subtle.importKey(
+      "raw",
+      bits as BufferSource,
+      { name: "AES-GCM", length: 256 },
+      false,
+      [usage]
+    )
+}
