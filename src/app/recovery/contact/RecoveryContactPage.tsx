@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, type FormEvent } from "react"
-import { useTranslations } from "next-intl"
+import { useLocale, useTranslations } from "next-intl"
 import { Card, CardHeader, ErrorAlert, labelCls, inputCls, primaryBtnCls } from "@/components/ui"
 import { Spinner } from "@/components/icons"
 import {
@@ -9,14 +9,31 @@ import {
   InvalidCredentialsError,
   readValidLoginChallenge,
 } from "@/lib/client/recovery/user"
+import type { TrustedUserRecoveryWaiting } from "@/lib/client/recovery/types"
 
 interface RecoveryContactPageProps {
   webmailDomain: string
   mailDomain?: string
 }
 
+type RecoveryStatusState =
+  | { kind: "idle" }
+  | { kind: "waiting"; waiting: TrustedUserRecoveryWaiting }
+  | { kind: "not_found" }
+  | { kind: "recovered" }
+
+function formatAvailableAt(isoDate: string, locale: string): string {
+  const parsed = new Date(isoDate)
+  if (Number.isNaN(parsed.getTime())) return isoDate
+  return new Intl.DateTimeFormat(locale, {
+    dateStyle: "full",
+    timeStyle: "short",
+  }).format(parsed)
+}
+
 export default function RecoveryContactPage({ webmailDomain }: RecoveryContactPageProps) {
   const t = useTranslations("recovery.contact")
+  const locale = useLocale()
 
   const [username, setUsername] = useState("")
   const [password, setPassword] = useState("")
@@ -24,12 +41,12 @@ export default function RecoveryContactPage({ webmailDomain }: RecoveryContactPa
   const [yourPassword, setYourPassword] = useState("")
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [recovered, setRecovered] = useState(false)
+  const [status, setStatus] = useState<RecoveryStatusState>({ kind: "idle" })
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
     setError(null)
-    setRecovered(false)
+    setStatus({ kind: "idle" })
 
     const cleanUsername = username.trim()
     const cleanYourUsername = yourUsername.trim()
@@ -42,7 +59,7 @@ export default function RecoveryContactPage({ webmailDomain }: RecoveryContactPa
     setLoading(true)
     try {
       const challenge = readValidLoginChallenge()
-      const redirectTo = await executeContactRecovery({
+      const outcome = await executeContactRecovery({
         challenge,
         targetUsername: cleanUsername,
         targetNewPassword: password,
@@ -51,15 +68,30 @@ export default function RecoveryContactPage({ webmailDomain }: RecoveryContactPa
         webmailDomain,
       })
 
-      setRecovered(true)
-      if (redirectTo) {
-        window.location.assign(redirectTo)
+      if (outcome.status === "waiting") {
+        setStatus({ kind: "waiting", waiting: outcome.waiting })
+        return
+      }
+
+      if (outcome.status === "not_found") {
+        setStatus({ kind: "not_found" })
+        setError(t("notFoundError"))
+        return
+      }
+
+      setStatus({ kind: "recovered" })
+      if (outcome.redirectTo) {
+        window.location.assign(outcome.redirectTo)
       }
     } catch (err) {
       if (err instanceof InvalidCredentialsError) {
         setError(t("invalidCredentials"))
       } else {
-        setError(err instanceof Error ? err.message : "Échec de la récupération.")
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Can't recover account. Please contact your admin if you believe this is an error.",
+        )
       }
     } finally {
       setLoading(false)
@@ -76,26 +108,45 @@ export default function RecoveryContactPage({ webmailDomain }: RecoveryContactPa
           spin={loading}
         />
 
-        <div className="px-6 pb-6 sm:px-8 sm:pb-8">
+        <div className="space-y-4 px-6 pb-6 sm:px-8 sm:pb-8">
           <ErrorAlert message={error ?? ""} />
+
+          {status.kind === "waiting" && (
+            <div
+              role="status"
+              className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm text-amber-950 dark:text-amber-100"
+            >
+              <p className="font-semibold">
+                {t("waitingForRecovery")}
+              </p>
+              <p className="mt-1 text-amber-900/90 dark:text-amber-200/90">
+                {status.waiting.message}
+              </p>
+              <p className="mt-2 text-xs font-medium text-amber-900 dark:text-amber-200">
+                {t("availableAt")} :{" "}
+                <time dateTime={status.waiting.available_at} className="underline underline-offset-2">
+                  {formatAvailableAt(status.waiting.available_at, locale)}
+                </time>
+              </p>
+            </div>
+          )}
 
           <form onSubmit={handleSubmit} className="space-y-5">
             <fieldset disabled={loading} className="space-y-3">
-              {/* SECTION 1 : CONTACT DE CONFIANCE */}
-              <section className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5 dark:border-slate-700/80 dark:bg-slate-800/40">
-                <div className="mb-4 flex items-start gap-3">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-slate-900 text-xs font-semibold text-white dark:bg-slate-100 dark:text-slate-900">
-                    1
-                  </span>
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
+              <section className="rounded-xl border border-primary  p-4 sm:p-5 ">
+                <div className="mb-4 flex items-start justify-between gap-3">
+                  <div className="flex items-start gap-3">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold text-background">
+                      1
+                    </span>
+                    <div className="min-w-0">
                       <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                       {t("yourAccount")}
+                        {t("yourAccount")}
                       </h2>
+                      <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
+                        {t("yourAccountDescription")}
+                      </p>
                     </div>
-                    <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
-                      {t("yourAccountDescription")}
-                    </p>
                   </div>
                 </div>
 
@@ -134,37 +185,22 @@ export default function RecoveryContactPage({ webmailDomain }: RecoveryContactPa
                 </div>
               </section>
 
-              {/* CONNECTEUR VISUEL */}
-              <div className="flex justify-center" aria-hidden="true">
-                <div className="flex h-7 w-7 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-400 shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-slate-500">
-                  <svg
-                    className="h-4 w-4"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="M12 5v14" />
-                    <path d="m19 12-7 7-7-7" />
-                  </svg>
-                </div>
-              </div>
-
-              <section className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5 dark:border-slate-700/80 dark:bg-slate-800/40">
-                <div className="mb-4 flex items-start gap-3">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-slate-900 text-xs font-semibold text-white dark:bg-slate-100 dark:text-slate-900">
-                    2
-                  </span>
-                  <div className="min-w-0">
-                    <h2 className="text-sm font-semibold text-indigo-950 dark:text-indigo-100">
-                      {t("accountToRecover")}
-                    </h2>
-                   <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
-                      {t("accountToRecoverDescription")}
-                    </p>
+               <section className="rounded-xl border border-primary  p-4 sm:p-5 ">
+                <div className="mb-4 flex items-start justify-between gap-3">
+                  <div className="flex items-start gap-3">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold text-background">
+                      2
+                    </span>
+                    <div className="min-w-0">
+                      <h2 className="text-sm font-semibold text-indigo-950 dark:text-indigo-100">
+                        {t("accountToRecover")}
+                      </h2>
+                      <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
+                        {t("accountToRecoverDescription")}
+                      </p>
+                    </div>
                   </div>
+                 
                 </div>
 
                 <div className="grid gap-4 sm:grid-cols-2">
@@ -203,7 +239,7 @@ export default function RecoveryContactPage({ webmailDomain }: RecoveryContactPa
               </section>
             </fieldset>
 
-            {recovered && (
+            {status.kind === "recovered" && (
               <p className="rounded-md border border-emerald-600/30 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-700 dark:text-emerald-300">
                 {t("recoverySuccess")}
               </p>

@@ -42,7 +42,10 @@
       "accountToRecover": "Compte à récupérer",
       "accountToRecoverDescription": "Identifiant du compte bloqué et son nouveau mot de passe.",
       "yourAccount": "Votre compte (contact de confiance)",
-      "yourAccountDescription": "Identifiants actuels utilisés pour autoriser la récupération."
+      "yourAccountDescription": "Identifiants actuels utilisés pour autoriser la récupération.",
+      "notFoundError": "Le compte que vous essayez de récupérer n'existe pas ou vous n'êtes pas son contact de confiance.",
+      "availableAt": "Disponible à",
+      "waitingForRecovery": "Période d'attente en cours"
     },
     "words": {
       "title": "Récupération de compte",

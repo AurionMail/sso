@@ -47,7 +47,10 @@
       "accountToRecover": "Account to recover",
       "accountToRecoverDescription": "Blocked account username and its new password.",
       "yourAccount": "Your account (trusted contact)",
-      "yourAccountDescription": "Current credentials used to authorize the recovery."
+      "yourAccountDescription": "Current credentials used to authorize the recovery.",
+      "notFoundError": "The account you are trying to recover does not exist or you are not its trusted contact.",
+      "availableAt": "Available at",
+      "waitingForRecovery": "Waiting period in progress"
     },
     "note": "Save these recovery words in a safe place. They can be used to recover your account and data if you lose your password. You will only see them once.",
     "download": "Download recovery PDF",

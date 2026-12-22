@@ -2,7 +2,7 @@ import { bufferToHex, processSecret, sendSecretToWebmailBridge } from "@/lib/cli
 import { decryptMasterKeyMaterialWithContact } from "@/lib/client/recovery/recover"
 import { decryptMessage, unlockPrivateKey } from "@/lib/client/recovery/pgp"
 import { hashPassword, loadOpaque, postJson } from "@/lib/client/auth"
-import { TrustedUserRecoveryResult } from "./types"
+import { TrustedUserRecoveryResult, TrustedUserRecoveryWaiting } from "./types"
 import { pgpKeyPayloadToRecord } from "./mapper"
 
 const CHALLENGE_TTL_MS = 30 * 60 * 1000
@@ -40,6 +40,11 @@ export async function authenticateOpaque(username: string, password: string) {
   return { sessionId, finishLoginRequest: result.finishLoginRequest }
 }
 
+export type ContactRecoveryOutcome =
+  | { status: "ready"; redirectTo: string | null }
+  | { status: "waiting"; waiting: TrustedUserRecoveryWaiting }
+  | { status: "not_found" }
+
 export async function executeContactRecovery(params: {
   challenge: string
   targetUsername: string
@@ -47,7 +52,7 @@ export async function executeContactRecovery(params: {
   contactUsername: string
   contactPassword: string
   webmailDomain: string
-}): Promise<string | null> {
+}): Promise<ContactRecoveryOutcome> {
   const { challenge, targetUsername, targetNewPassword, contactUsername, contactPassword, webmailDomain } = params
 
   const firstAuth = await authenticateOpaque(contactUsername, contactPassword)
@@ -67,8 +72,16 @@ export async function executeContactRecovery(params: {
     result: TrustedUserRecoveryResult
   }
 
+  if (bundlePayload.result.kind === "not_found") {
+    return { status: "not_found" }
+  }
+
+  if (bundlePayload.result.kind === "waiting") {
+    return { status: "waiting", waiting: bundlePayload.result.waiting }
+  }
+
   if (!bundlePayload.ready || bundlePayload.result.kind !== "ready") {
-    return null
+    return { status: "not_found" }
   }
 
   const bundle = bundlePayload.result.bundle
@@ -111,5 +124,5 @@ export async function executeContactRecovery(params: {
 
   if (!finishResponse.ok) throw new Error("Login failed")
 
-  return bundlePayload.redirect_to ?? null
+  return { status: "ready", redirectTo: bundlePayload.redirect_to ?? null }
 }
