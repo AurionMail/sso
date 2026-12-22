@@ -1,4 +1,3 @@
-import { jsPDF } from "jspdf"
 import { WORD_LIST } from "./wordlist"
 import { bufferToBase64, sha256Hex } from "../crypto"
 import {
@@ -78,23 +77,4 @@ export async function createRecoveryBundle(password: string): Promise<GeneratedR
     recoveryWords: normalizedList,
     entries: [passEntry, wordsEntry],
   }
-}
-
-export function downloadRecoveryPdf(username: string, words: string[]) {
-  const doc = new jsPDF()
-  doc.setFontSize(18)
-  doc.text("AurionMail - Recovery Words", 20, 25)
-
-  doc.setFontSize(11)
-  doc.text(`Account: ${username}`, 20, 38)
-  doc.text("Keep these words offline. Anyone with them can recover your account.", 20, 46)
-
-  doc.setFontSize(13)
-  words.forEach((word, index) => {
-    const col = index < 6 ? 20 : index < 12 ? 80 : 140
-    const row = 65 + (index % 6) * 12
-    doc.text(`${index + 1}. ${word}`, col, row)
-  })
-
-  doc.save(`aurionmail-recovery-${username}.pdf`)
 }

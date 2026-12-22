@@ -4,7 +4,7 @@ import { useState } from "react"
 import { primaryBtnCls } from "@/components/ui"
 import { CheckCircleIcon } from "./icons"
 import { useTranslations } from "next-intl"
-import { downloadRecoveryPdf } from "@/lib/client/recovery/recovery"
+import { downloadRecoveryPdf } from "@/lib/client/pdfjs"
 
 type Props = {
   username: string
