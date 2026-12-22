@@ -21,7 +21,7 @@ export async function POST(req: Request) {
   const result = await finishOpaqueLogin(opaqueSessionId, username, opaqueKe3)
   if (result === "invalid_session") return json({ error: "Invalid authentication payload." }, 401)
   if (result !== "ok") return json({ error: "Incorrect username or password." }, 401)
-  const trusted_user = username.toLowerCase() + process.env.MAIL_DOMAIN
+  const trusted_user = username.toLowerCase() + "@" + process.env.MAIL_DOMAIN
   try {
     const loginRequest = await hydraAdmin.getOAuth2LoginRequest({ loginChallenge: challenge })
 
