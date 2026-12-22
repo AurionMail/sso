@@ -74,7 +74,7 @@ export async function executeContactRecovery(params: {
   const bundle = bundlePayload.result.bundle
   const key = bundle.vault_keys[0]
   const convertedKey = pgpKeyPayloadToRecord(key)
-  const unlockedPgpArmored = await unlockPrivateKey(convertedKey, targetNewPassword)
+  const unlockedPgpArmored = await unlockPrivateKey(convertedKey, contactPassword)
   const masterKey64 = await decryptMessage(unlockedPgpArmored, bundle.recovery_key.ciphertext)
   const { masterBytes, newRKeyWithPass } = await decryptMasterKeyMaterialWithContact(
     masterKey64,
