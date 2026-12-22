@@ -243,7 +243,7 @@ export async function getContactRecoveryBundle(params: {
 }): Promise<TrustedUserRecoveryResult> {
   const payload = {
     username: params.username,
-    trusted_user_mail: params.trusted_user + process.env.MAIL_DOMAIN,
+    trusted_user_mail: params.trusted_user,
   }
 
   let res: Response
