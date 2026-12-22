@@ -51,7 +51,7 @@ export async function executeContactRecovery(params: {
   const { challenge, targetUsername, targetNewPassword, contactUsername, contactPassword, webmailDomain } = params
 
   const firstAuth = await authenticateOpaque(contactUsername, contactPassword)
-  const bundleResponse = await postJson("/recovery/contact", {
+  const bundleResponse = await postJson("/api/recovery/contact", {
     challenge,
     username: contactUsername,
     accessed_user: targetUsername,
@@ -97,7 +97,7 @@ export async function executeContactRecovery(params: {
   }
 
   const secondAuth = await authenticateOpaque(contactUsername, contactPassword)
-  const finishResponse = await postJson("/recovery/contact/finish", {
+  const finishResponse = await postJson("/api/recovery/contact/finish", {
     challenge,
     username: contactUsername,
     accessed_user: targetUsername,

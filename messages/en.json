@@ -33,6 +33,17 @@
       "verifyingAndDecrypting": "Verifying and decrypting...",
       "recoverAccount": "Recover account"
     },
+    "contact": {
+      "yourUsername": "Contact username",
+      "yourPassword": "Contact password",
+      "title": "Recover with recovery contact",
+      "subtitle": "Enter contact username, contact password, and the new password for the account you want to recover.",
+      "username": "Username",
+      "password": "New password",
+      "recoverySuccess": "Master key recovered, redirecting...",
+      "verifyingAndDecrypting": "Verifying and decrypting...",
+      "recoverAccount": "Recover account"
+    },
     "note": "Save these recovery words in a safe place. They can be used to recover your account and data if you lose your password. You will only see them once.",
     "download": "Download recovery PDF",
     "downloaded": "PDF downloaded (check your disk)",

@@ -16,7 +16,7 @@ interface RecoveryContactPageProps {
 }
 
 export default function RecoveryContactPage({ webmailDomain }: RecoveryContactPageProps) {
-  const t = useTranslations("recovery.words")
+  const t = useTranslations("recovery.contact")
 
   const [username, setUsername] = useState("")
   const [password, setPassword] = useState("")

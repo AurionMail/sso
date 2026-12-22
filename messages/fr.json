@@ -28,6 +28,17 @@
     "recoveryWithWords": "Récupérer avec les mots de récupération que vous avez sauvegardés lors de la création de votre compte.",
     "recoveryWithContact": "Récupérer avec un contact de confiance"
     },
+    "contact": {
+      "yourUsername": "Nom d'utilisateur du contact",
+      "yourPassword": "Mot de passe du contact",
+      "title": "Récupérer avec un contact de confiance",
+      "subtitle": "Entrez le nom d'utilisateur du contact, le mot de passe du contact et le nouveau mot de passe pour le compte que vous souhaitez récupérer.",
+      "username": "Nom d'utilisateur",
+      "password": "Nouveau mot de passe",
+      "recoverySuccess": "Clé récupérée, redirection en cours...",
+      "verifyingAndDecrypting": "Vérification et déchiffrement en cours...",
+      "recoverAccount": "Récupérer le compte"
+    },
     "words": {
       "title": "Récupération de compte",
       "subtitle": "Entrez votre nom d'utilisateur, votre nouveau mot de passe et les 15 mots de récupération que vous avez sauvegardés lors de la création de votre compte.",
