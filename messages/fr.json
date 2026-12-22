@@ -26,18 +26,23 @@
     "subtitle": "Choisissez une méthode pour récupérer votre compte.",
     "recoveryWithWordsTitle": "Récupérer avec les mots de récupération",
     "recoveryWithWords": "Récupérer avec les mots de récupération que vous avez sauvegardés lors de la création de votre compte.",
-    "recoveryWithContact": "Récupérer avec un contact de confiance"
+    "recoveryWithContact": "Récupérer avec les clefs d'un contact de confiance",
+    "recoveryWithContactTitle": "Récupérer avec un contact de confiance"
     },
     "contact": {
-      "yourUsername": "Nom d'utilisateur du contact",
-      "yourPassword": "Mot de passe du contact",
+      "yourUsername": "Nom d'utilisateur",
+      "yourPassword": "Mot de passe",
       "title": "Récupérer avec un contact de confiance",
       "subtitle": "Entrez le nom d'utilisateur du contact, le mot de passe du contact et le nouveau mot de passe pour le compte que vous souhaitez récupérer.",
       "username": "Nom d'utilisateur",
       "password": "Nouveau mot de passe",
       "recoverySuccess": "Clé récupérée, redirection en cours...",
       "verifyingAndDecrypting": "Vérification et déchiffrement en cours...",
-      "recoverAccount": "Récupérer le compte"
+      "recoverAccount": "Récupérer le compte",
+      "accountToRecover": "Compte à récupérer",
+      "accountToRecoverDescription": "Identifiant du compte bloqué et son nouveau mot de passe.",
+      "yourAccount": "Votre compte (contact de confiance)",
+      "yourAccountDescription": "Identifiants actuels utilisés pour autoriser la récupération."
     },
     "words": {
       "title": "Récupération de compte",
