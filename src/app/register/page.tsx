@@ -11,7 +11,6 @@ export default async function InitPage() {
     return (
       <Card>
         <CardHeader
-          icon={<KeyIcon className="w-8 h-8" />}
           title={t("title")}
           subtitle={t("subtitle")}
         />

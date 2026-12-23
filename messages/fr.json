@@ -12,7 +12,51 @@
     "ssoError": "L'authentification auprès du fournisseur externe a échoué. Veuillez réessayer.",
     "showEnableCode": "J'ai un code de réactivation",
     "hideEnableCode": "Masquer le code de réactivation",
-    "enableCode": "Code de réactivation"
+    "enableCode": "Code de réactivation",
+    "startRecovery": "Impossible d'accéder à votre compte ?"
+  },
+    "recovery" : {
+    "note": "Sauvegardez ces mots de récupération dans un endroit sûr. Ils peuvent être utilisés pour récupérer votre compte et vos données si vous perdez votre mot de passe. Vous ne les verrez qu'une seule fois.",
+    "download": "Télécharger le PDF de récupération",
+    "downloaded": "PDF téléchargé (vérifiez votre disque)",
+    "confirm": "J'ai sauvegardé les mots de récupération",
+    "continue": "Se connecter à mon compte",
+     "main" : {
+      "title": "Récupération de compte",
+    "subtitle": "Choisissez une méthode pour récupérer votre compte.",
+    "recoveryWithWordsTitle": "Récupérer avec les mots de récupération",
+    "recoveryWithWords": "Récupérer avec les mots de récupération que vous avez sauvegardés lors de la création de votre compte.",
+    "recoveryWithContact": "Récupérer avec les clefs d'un contact de confiance",
+    "recoveryWithContactTitle": "Récupérer avec un contact de confiance"
+    },
+    "contact": {
+      "yourUsername": "Nom d'utilisateur",
+      "yourPassword": "Mot de passe",
+      "title": "Récupérer avec un contact de confiance",
+      "subtitle": "Entrez le nom d'utilisateur du contact, le mot de passe du contact et le nouveau mot de passe pour le compte que vous souhaitez récupérer.",
+      "username": "Nom d'utilisateur",
+      "password": "Nouveau mot de passe",
+      "recoverySuccess": "Clé récupérée, redirection en cours...",
+      "verifyingAndDecrypting": "Vérification et déchiffrement en cours...",
+      "recoverAccount": "Récupérer le compte",
+      "accountToRecover": "Compte à récupérer",
+      "accountToRecoverDescription": "Identifiant du compte bloqué et son nouveau mot de passe.",
+      "yourAccount": "Votre compte (contact de confiance)",
+      "yourAccountDescription": "Identifiants actuels utilisés pour autoriser la récupération.",
+      "notFoundError": "Le compte que vous essayez de récupérer n'existe pas ou vous n'êtes pas son contact de confiance.",
+      "availableAt": "Disponible à",
+      "waitingForRecovery": "Période d'attente en cours"
+    },
+    "words": {
+      "title": "Récupération de compte",
+      "subtitle": "Entrez votre nom d'utilisateur, votre nouveau mot de passe et les 15 mots de récupération que vous avez sauvegardés lors de la création de votre compte.",
+      "username": "Nom d'utilisateur",
+      "password": "Nouveau mot de passe",
+      "recoveryWords": "Mots de récupération",
+      "recoverySuccess": "Clé récupérée, redirection en cours...",
+      "verifyingAndDecrypting": "Vérification et déchiffrement en cours...",
+      "recoverAccount": "Récupérer le compte"
+    }
   },
   "logout": {
     "title": "Déconnexion SSO",

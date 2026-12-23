@@ -12,7 +12,6 @@ export default async function ExitedPage() {
   return (
     <Card>
       <CardHeader
-        icon={<CheckCircleIcon className="w-8 h-8" />}
         tone="success"
         title={t("title")}
         subtitle={t("subtitle")}

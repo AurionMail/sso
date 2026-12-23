@@ -29,7 +29,6 @@ export function ChangedPasswordClient({
   return (
     <Card>
       <CardHeader
-        icon={<CheckCircleIcon className="w-8 h-8" />}
         tone="success"
         title={t("changedPasswordTitle")}
         subtitle={t("changedPasswordSubTitle")}

@@ -85,10 +85,10 @@ export function LogoutClient({ challenge, fromExternalSSO, webmailDomain, cryptp
   return (
     <Card>
       <CardHeader
-        icon={<LogoutIcon className="w-8 h-8" />}
         tone="destructive"
         title={t("title")}
         subtitle={loading ? t("progress") : t("subtitle")}
+        spin={loading}
       />
       <div className="px-8 pb-8 space-y-3">
         <ErrorAlert message={error} />

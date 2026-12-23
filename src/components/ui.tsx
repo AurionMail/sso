@@ -1,5 +1,7 @@
 import type { ReactNode } from "react"
 import { AlertIcon } from "./icons"
+import { BrandLogoIcon } from "./brandIconLight"
+import { BrandLogoIconDark } from "./brandIconDark"
 
 // Classes reprises à l'identique des composants Svelte
 export const cardCls =
@@ -33,24 +35,25 @@ export function Card({ children }: { children: ReactNode }) {
 }
 
 export function CardHeader({
-  icon,
   tone = "primary",
   title,
   subtitle,
   titleId,
+  spin = false,
 }: {
-  icon: ReactNode
   tone?: keyof typeof tones
   title: string
   subtitle?: string
   titleId?: string
+  spin?: boolean
 }) {
   return (
     <div className="px-8 pt-10 pb-6 text-center">
       <div
-        className={`inline-flex items-center justify-center mb-5 w-16 h-16 rounded-2xl border shadow-sm ${tones[tone]}`}
+        className={'inline-flex items-center justify-center mb-5  rounded-2xl ' + (spin ? "animate-spin" : "")}
       >
-        {icon}
+        <BrandLogoIcon className="w-20 h-20 dark:hidden" />
+        <BrandLogoIconDark className="w-20 h-20 hidden dark:block" />
       </div>
       <h1 id={titleId} className="text-2xl font-semibold text-foreground tracking-tight">
         {title}

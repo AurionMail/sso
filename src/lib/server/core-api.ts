@@ -1,3 +1,5 @@
+import { PGPKeyPayload, TrustedUserRecoveryBundle, TrustedUserRecoveryResult, TrustedUserRecoveryWaiting } from "../client/recovery/types"
+
 const url = (path: string) => `${process.env.CORE_API_URL}${path}`
 const internalHeaders = () => ({
   "Content-Type": "application/json",
@@ -136,4 +138,199 @@ export async function isUsernameTaken(username: string): Promise<boolean> {
 
   const data: { exists?: boolean } = await res.json()
   return Boolean(data.exists)
+}
+
+
+export type RecoveryKeyEntryPayload = {
+  id: string
+  type: "words" | "pass" | "user"
+  alg: "AES-256-GCM" | "PGP"
+  kdf?: "argon2id" | "pbkdf2-sha256"
+  kdf_params?: { m: number; t: number; p: number }
+  salt?: string
+  iv?: string
+  user_mail?: string
+  ciphertext: string
+  hash?: string
+}
+
+export async function storeRecoveryKeys(params: {
+  username: string
+  format?: string
+  keys: RecoveryKeyEntryPayload[]
+}): Promise<void> {
+  const res = await fetch(url("/api/internal/recovery-vault/keys"), {
+    method: "POST",
+    headers: internalHeaders(),
+    body: JSON.stringify({
+      username: params.username,
+      format: params.format ?? "aurionmail-recovery-data",
+      keys: params.keys,
+    }),
+    cache: "no-store",
+  })
+  if (!res.ok) {
+    throw new Error(`Error storing recovery keys: ${res.status} ${res.statusText}`)
+  }
+}
+
+export type KDFParams = {
+  m: number
+  t: number
+  p: number
+}
+
+export type EncryptedMasterKeyPayload = {
+  version: number
+  alg: string
+  iv: string
+  ciphertext: string
+  aad?: string
+}
+
+export type WordsRecoveryResponse = {
+  format: string
+  version: number
+  recovery_key: RecoveryKeyEntryPayload
+  encrypted_master_key: EncryptedMasterKeyPayload
+}
+
+export async function getWordsRecoveryBundle(params: {
+  username: string
+  hash: string
+}): Promise<WordsRecoveryResponse | null> {
+  try {
+    const res = await fetch(url("/api/internal/recovery-vault/words"), {
+      method: "POST",
+      headers: internalHeaders(),
+      body: JSON.stringify({
+        username: params.username,
+        hash: params.hash,
+      }),
+      cache: "no-store",
+    })
+
+    if (res.status === 404 || res.status === 400) {
+      return null
+    }
+
+    if (!res.ok) {
+      throw new Error(`Error fetching words recovery bundle: ${res.status} ${res.statusText}`)
+    }
+
+    return (await res.json()) as WordsRecoveryResponse
+  } catch (err) {
+    console.error("[CoreAPI] Error fetching words recovery bundle:", err)
+    throw err
+  }
+}
+
+export class RecoveryApiError extends Error {
+  readonly status: number
+  readonly body?: string
+
+  constructor(status: number, message: string, body?: string) {
+    super(message)
+    this.name = "RecoveryApiError"
+    this.status = status
+    this.body = body
+  }
+}
+
+export async function getContactRecoveryBundle(params: {
+  username: string
+  trusted_user: string
+}): Promise<TrustedUserRecoveryResult> {
+  const payload = {
+    username: params.username,
+    trusted_user_mail: params.trusted_user,
+  }
+
+  let res: Response
+  try {
+    res = await fetch(url("/api/internal/recovery-vault/trusted-user"), {
+      method: "POST",
+      headers: internalHeaders(),
+      body: JSON.stringify(payload),
+      cache: "no-store",
+    })
+  } catch (err) {
+    console.error("[CoreAPI] Network error fetching trusted-user recovery bundle:", err)
+    throw err
+  }
+
+  if (res.status === 404 || res.status === 400) {
+    return { kind: "not_found" }
+  }
+
+  if (res.status === 202 || res.status === 425) {
+    const waiting = (await res.json()) as TrustedUserRecoveryWaiting
+    return {
+      kind: "waiting",
+      waiting: {
+        ...waiting,
+        status: "waiting_period",
+      },
+      httpStatus: res.status,
+    }
+  }
+
+  if (!res.ok) {
+    const rawBody = await res.text().catch(() => "")
+    const err = new RecoveryApiError(
+      res.status,
+      `Error fetching trusted-user recovery bundle: ${res.status} ${res.statusText}`,
+      rawBody || undefined,
+    )
+    console.error("[CoreAPI]", err.message, rawBody)
+    throw err
+  }
+
+  const data = (await res.json()) as Omit<TrustedUserRecoveryBundle, "status" | "vault_keys"> & {
+    vault_keys?: PGPKeyPayload[] | null
+  }
+
+  return {
+    kind: "ready",
+    bundle: {
+      ...data,
+      status: "ready",
+      vault_keys: data.vault_keys ?? [],
+    },
+  }
+}
+
+export type RecoveryKeyHashCheckResponse = {
+  exists: boolean
+  type?: RecoveryKeyEntryPayload["type"]
+}
+
+export async function hasRecoveryKeyByHash(params: {
+  username: string
+  hash: string
+}): Promise<RecoveryKeyHashCheckResponse> {
+  try {
+    const res = await fetch(url("/api/internal/recovery-vault/hash"), {
+      method: "POST",
+      headers: internalHeaders(),
+      body: JSON.stringify({
+        username: params.username,
+        hash: params.hash,
+      }),
+      cache: "no-store",
+    })
+
+    if (!res.ok) {
+      throw new Error(`Error checking recovery key hash: ${res.status} ${res.statusText}`)
+    }
+
+    const data = (await res.json()) as { exists?: boolean; type?: RecoveryKeyEntryPayload["type"] }
+    return {
+      exists: Boolean(data.exists),
+      type: data.type,
+    }
+  } catch (err) {
+    console.error("[CoreAPI] Error checking recovery key hash:", err)
+    throw err
+  }
 }

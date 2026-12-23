@@ -1,6 +1,6 @@
 import { json, readJson, str } from "@/lib/server/http"
 import { verifyLdapPassword } from "@/lib/server/ldap"
-import { setOpaque } from "@/lib/server/core-api"
+import { RecoveryKeyEntryPayload, setOpaque, storeRecoveryKeys } from "@/lib/server/core-api"
 
 export const runtime = "nodejs"
 
@@ -10,6 +10,9 @@ export async function POST(req: Request) {
   const username = str(body?.username ?? body?.email).trim().toLowerCase()
   const tempPassword = str(body?.tempPassword)
   const record = str(body?.opaqueRegistrationRecord)
+    const recoveryKeys = Array.isArray(body?.recoveryKeys)
+      ? (body.recoveryKeys as RecoveryKeyEntryPayload[])
+      : []
 
   if (!username || !tempPassword || !record) {
     return json({ success: false, error: "required" }, 400)
@@ -23,6 +26,9 @@ export async function POST(req: Request) {
     const result = await setOpaque(username, record)
     if (!result.success) return json({ success: false, error: result.code }, 400)
 
+      if (recoveryKeys.length > 0) {
+            await storeRecoveryKeys({ username, keys: recoveryKeys })
+      }
     return json({ success: true, redirect_to: process.env.WEBMAIL_DOMAIN_WP || "/login" })
   } catch (err) {
     console.error("Init error:", err)

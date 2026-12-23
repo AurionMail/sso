@@ -12,7 +12,52 @@
     "ssoError": "Authentication with the external provider failed. Please try again.",
     "showEnableCode": "I have an enable code",
     "hideEnableCode": "Hide enable code",
-    "enableCode": "Enable code"
+    "enableCode": "Enable code",
+    "startRecovery": "Can't access account?"
+  },
+  "recovery" : {
+    "main" : {
+      "title": "Account Recovery",
+    "subtitle": "Choose a method to recover your account.",
+    "recoveryWithWordsTitle": "Recover with recovery words",
+    "recoveryWithWords": "Recover with the recovery words you saved when you created your account.",
+    "recoveryWithContact": "Recover with the keys of a trusted contact",
+    "recoveryWithContactTitle": "Recover with recovery contact"
+    },
+    "words": {
+      "title": "Recover with recovery words",
+      "subtitle": "Enter your username, new password and the 15 recovery words you saved when you created your account.",
+      "username": "Username",
+      "password": "New password",
+      "recoveryWords": "Recovery words",
+      "recoverySuccess": "Master key recovered, redirecting...",
+      "verifyingAndDecrypting": "Verifying and decrypting...",
+      "recoverAccount": "Recover account"
+    },
+    "contact": {
+      "yourUsername": "Contact username",
+      "yourPassword": "Contact password",
+      "title": "Recover with recovery contact",
+      "subtitle": "Enter contact username, contact password, and the new password for the account you want to recover.",
+      "username": "Username",
+      "password": "New password",
+      "recoverySuccess": "Master key recovered, redirecting...",
+      "verifyingAndDecrypting": "Verifying and decrypting...",
+      "recoverAccount": "Recover account",
+      "accountToRecover": "Account to recover",
+      "accountToRecoverDescription": "Blocked account username and its new password.",
+      "yourAccount": "Your account (trusted contact)",
+      "yourAccountDescription": "Current credentials used to authorize the recovery.",
+      "notFoundError": "The account you are trying to recover does not exist or you are not its trusted contact.",
+      "availableAt": "Available at",
+      "waitingForRecovery": "Waiting period in progress"
+    },
+    "note": "Save these recovery words in a safe place. They can be used to recover your account and data if you lose your password. You will only see them once.",
+    "download": "Download recovery PDF",
+    "downloaded": "PDF downloaded (check your disk)",
+    "confirm": "I have saved the recovery words",
+    "continue": "Login to your account"
+    
   },
   "logout": {
     "title": "SSO Logout",

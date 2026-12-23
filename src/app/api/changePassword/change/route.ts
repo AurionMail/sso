@@ -1,7 +1,7 @@
 import { corsJson, corsPreflight } from "@/lib/server/cors"
-import { readJson, str } from "@/lib/server/http"
+import { json, readJson, str } from "@/lib/server/http"
 import { finishOpaqueLogin } from "@/lib/server/opaque-server"
-import { getCurrentUser, setOpaque } from "@/lib/server/core-api"
+import { getCurrentUser, getWordsRecoveryBundle, hasRecoveryKeyByHash, setOpaque } from "@/lib/server/core-api"
 
 export const runtime = "nodejs"
 
@@ -15,6 +15,15 @@ export async function POST(req: Request) {
   const opaqueKe3 = str(body?.opaqueKe3)
   const newRecord = str(body?.newRecord)
   const coreAPIToken = str(body?.coreAPIToken)
+  const threeWordsHash = str(body?.threeWordsHash)
+
+  if(threeWordsHash && threeWordsHash.length > 0){
+    // we are in recovery mode, we must check if the hash is valid for this user
+    const resp = await hasRecoveryKeyByHash({username, hash: threeWordsHash})
+    if (!resp.exists) {
+      return corsJson({ error: "Recovery words verification failed" }, 404)
+    }
+  }else{
 
   if (!username || !opaqueSessionId || !opaqueKe3) {
     return corsJson({ error: "Invalid authentication payload." }, 400)
@@ -28,7 +37,7 @@ export async function POST(req: Request) {
   const result = await finishOpaqueLogin(opaqueSessionId, username, opaqueKe3, undefined, true)
   if (result === "invalid_session") return corsJson({ error: "Invalid authentication payload." }, 400)
   if (result !== "ok") return corsJson({ error: "Invalid password." }, 400)
-
+  }
   if (!newRecord) return corsJson({ error: "newRecord manquant" }, 400)
 
   const saved = await setOpaque(username, newRecord)

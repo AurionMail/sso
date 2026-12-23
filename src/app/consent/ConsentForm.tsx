@@ -38,7 +38,6 @@ export function ConsentForm({ challenge, scopes, user, clientName }: Props) {
   return (
     <Card>
       <CardHeader
-        icon={<LockIcon className="w-8 h-8" />}
         title={t("title")}
         subtitle={t("subtitle", { client: clientName })}
       />
